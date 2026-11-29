@@ -1,6 +1,6 @@
 # DisasterWorld project page
 
-Source for the DisasterWorld project page and documentation, including the documentation theme and build configuration. GitHub Pages serves the `main` branch root; `.nojekyll` keeps Jekyll from dropping the documentation's `_static/` directory.
+Source for the [DisasterWorld](https://disasterworld.github.io/) project page and documentation, including the documentation theme and build configuration. GitHub Pages serves the `main` branch root; `.nojekyll` keeps Jekyll from dropping the documentation's `_static/` directory.
 Built on the [Nerfies](https://github.com/nerfies/nerfies.github.io) template (Bulma, no build step).
 
 ## Content
