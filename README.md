@@ -5,7 +5,7 @@ Built on the [Nerfies](https://github.com/nerfies/nerfies.github.io) template (B
 
 ## Content
 
-Text and figures follow the paper source (`coasei/overleaf/ICRA_2027_Disaster_Benchmark`).
+Text and figures follow the [DisasterWorld paper](https://arxiv.org/abs/2612.06219) (`coasei/overleaf/ICRA_2027_Disaster_Benchmark`).
 What's still missing is marked `TODO` in `index.html`:
 
 ```bash
@@ -52,7 +52,7 @@ The build writes HTML, styles, JavaScript and the search index into `docs/`. Ref
 
 The documentation workflow checks the build and provides a downloadable artifact; it does not publish. GitHub Pages serves the committed `docs/`.
 
-The paper, code and dataset are not released yet. Their anchors at the top of the page and in `#use` have no `href`,
+The Code and Dataset anchors at the top of the page and in `#use` have no `href`,
 are marked `aria-disabled="true"` and carry a "Coming soon" badge (`.soon`); on release, add the URLs and remove the
 attribute and badge. The docs mark the same gaps with `Coming soon` admonitions, and keep the maintainer notes as
 MyST `%` comments that do not render. The AirStack Documentation card links to the official docs.
