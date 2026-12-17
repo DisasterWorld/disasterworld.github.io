@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://disasterworld.github.io/</loc>
+  </url>
+  <url>
+    <loc>https://disasterworld.github.io/video/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://disasterworld.github.io/static/videos/disasterworld.jpg</video:thumbnail_loc>
+      <video:title>DisasterWorld Benchmark Overview Video</video:title>
+      <video:description>Watch an overview of DisasterWorld, including simulated disaster scenes and the multi-robot survivor search task.</video:description>
+      <video:content_loc>https://disasterworld.github.io/static/videos/disasterworld.mp4</video:content_loc>
+      <video:duration>179</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://disasterworld.github.io/docs/</loc>
+  </url>
+  <url>
+    <loc>https://disasterworld.github.io/docs/configuration/</loc>
+  </url>
+  <url>
+    <loc>https://disasterworld.github.io/docs/custom-baselines/</loc>
+  </url>
+  <url>
+    <loc>https://disasterworld.github.io/docs/dataset/</loc>
+  </url>
+  <url>
+    <loc>https://disasterworld.github.io/docs/evaluation/</loc>
+  </url>
+  <url>
+    <loc>https://disasterworld.github.io/docs/installation/</loc>
+  </url>
+  <url>
+    <loc>https://disasterworld.github.io/docs/modules/</loc>
+  </url>
+  <url>
+    <loc>https://disasterworld.github.io/docs/survivors/</loc>
+  </url>
+  <url>
+    <loc>https://disasterworld.github.io/docs/troubleshooting/</loc>
+  </url>
+  <url>
+    <loc>https://disasterworld.github.io/docs/vlm-api/</loc>
+  </url>
+</urlset>
