@@ -1,5 +1,7 @@
 # DisasterWorld
 
+**DisasterWorld v1.1 · Public release coming soon.** The [paper](https://arxiv.org/abs/2612.06219) reports results from **v1.0**, which remains private.
+
 Run a team of drones in Isaac Sim or build a disaster scene in Blender. The [installation guide](installation.md) covers both tools, and you can install either one on its own.
 
 ```{container} workflows
