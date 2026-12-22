@@ -263,7 +263,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../custom-baselines/">Add a baseline</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/">AirStack integration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../vlm-api/">Configure the vision-language model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../inference/">Inference servers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 </ul>
 
@@ -309,30 +309,56 @@
         <article role="main" id="furo-main-content">
           <section id="resample-survivors">
 <h1>Resample survivors<a class="headerlink" href="#resample-survivors" title="Link to this heading">¶</a></h1>
-<p>Use <code class="docutils literal notranslate"><span class="pre">survivors</span> <span class="pre">generate</span></code> to create another search task on a fixed benchmark environment that includes <strong>people-free geometry and verified placement candidates</strong>. The command samples eligible locations and poses without rebuilding roads, buildings or debris. To create positions from new geometry, use the <a class="reference internal" href="../scene-builder/"><span class="std std-doc">scene builder</span></a>.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">survivors</span> <span class="pre">generate</span></code> to move survivors around a benchmark scene while keeping the buildings, roads and debris fixed. For a scene you built yourself, change <code class="docutils literal notranslate"><span class="pre">survivor_seed</span></code> in the <a class="reference internal" href="../scene-builder/"><span class="std std-doc">scene configuration</span></a> and rebuild it.</p>
 <section id="generate-a-task">
 <h2>Generate a task<a class="headerlink" href="#generate-a-task" title="Link to this heading">¶</a></h2>
-<p>This example selects five locations on a suburban fire map. Use a new directory under <code class="docutils literal notranslate"><span class="pre">dataset.root</span></code> for each generated task.</p>
+<p>This example places five survivors in a suburban fire scene.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>survivors<span class="w"> </span>generate<span class="w"> </span>--scene<span class="w"> </span>fire/suburban/level_1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--count<span class="w"> </span><span class="m">5</span><span class="w"> </span>--output<span class="w"> </span>data/disasterworld/generated/fire-task-7
 </pre></div>
 </div>
-<p>Sampling is deterministic for a fixed input bundle and seed. Each location can have several poses and can be selected only once. The requested count must be positive. The sampler reads each benchmark scene’s placement bank directly. It respects pose and location conflicts, so the number of compatible survivors can be lower than the number of candidate poses. If the requested set cannot be placed, reduce the count or try a different seed.</p>
-<p>The generator writes <code class="docutils literal notranslate"><span class="pre">scene.usda</span></code>, <code class="docutils literal notranslate"><span class="pre">ground_truth.json</span></code> and <code class="docutils literal notranslate"><span class="pre">generated_task.json</span></code>. The USD references the original geometry and selected assets, so keep the dataset directory structure intact.</p>
+<p>The command reads the scene’s placement bank, a set of locations and poses checked against that scene’s geometry. The same seed and count give you the same placements. Change <code class="docutils literal notranslate"><span class="pre">--seed</span></code> to draw a new set and give it a fresh output directory under <code class="docutils literal notranslate"><span class="pre">dataset.root</span></code>.</p>
+<p>Some poses share a location or would overlap if used together. If you see <code class="docutils literal notranslate"><span class="pre">Only</span> <span class="pre">…</span> <span class="pre">compatible</span> <span class="pre">placements</span></code>, try a lower <code class="docutils literal notranslate"><span class="pre">--count</span></code> or another seed. The command saves a task only when it can place everyone you requested.</p>
 </section>
 <section id="run-the-task">
 <h2>Run the task<a class="headerlink" href="#run-the-task" title="Link to this heading">¶</a></h2>
-<p>Supply the same source scene and a task path <strong>relative to the dataset root</strong>.</p>
+<p>Use the same <code class="docutils literal notranslate"><span class="pre">--scene</span></code> as before. Pass the path to <code class="docutils literal notranslate"><span class="pre">generated_task.json</span></code> <strong>relative to the dataset root</strong>. With the default configuration, that means dropping the <code class="docutils literal notranslate"><span class="pre">data/disasterworld/</span></code> prefix from the path.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>run<span class="w"> </span>--scene<span class="w"> </span>fire/suburban/level_1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--generated-task<span class="w"> </span>generated/fire-task-7/generated_task.json<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--robots<span class="w"> </span><span class="m">4</span><span class="w"> </span>--baseline<span class="w"> </span>frontier
 </pre></div>
 </div>
-<p>The runtime checks the scene identifier and the geometry checksum. It records the task as synthetic for evaluation. The five fixed benchmark variants stay unchanged.</p>
+<p>The output directory from the generation step contains three files.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">generated_task.json</span></code></p></td>
+<td><p>Source scene, geometry checksum, seed and paths to the other two files.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">scene.usda</span></code></p></td>
+<td><p>USD layer that combines the existing geometry with the selected survivors. Its references depend on the original dataset files.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ground_truth.json</span></code></p></td>
+<td><p>Survivor IDs and world positions used by the <a class="reference internal" href="../evaluation/"><span class="std std-doc">evaluator</span></a>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The runtime checks that the scene and geometry match the generated task. To return to one of the five fixed layouts, omit <code class="docutils literal notranslate"><span class="pre">--generated-task</span></code> and select <code class="docutils literal notranslate"><span class="pre">--survivor-variant</span> <span class="pre">1</span></code> through <code class="docutils literal notranslate"><span class="pre">5</span></code>.</p>
 </section>
 <section id="supply-your-own-candidates">
 <h2>Supply your own candidates<a class="headerlink" href="#supply-your-own-candidates" title="Link to this heading">¶</a></h2>
-<p>For an independently prepared bundle, you can supply a candidate list instead of a benchmark placement bank. A compatible <a class="reference internal" href="../dataset/#bundle-format"><span class="std std-ref">scene manifest</span></a> includes <code class="docutils literal notranslate"><span class="pre">geometry_file</span></code> and <code class="docutils literal notranslate"><span class="pre">placement_candidates_file</span></code>. The candidate file contains <code class="docutils literal notranslate"><span class="pre">geometry_sha256</span></code>, the lowercase SHA-256 digest of the people-free root layer, and a <code class="docutils literal notranslate"><span class="pre">candidates</span></code> array. A single entry looks like this.</p>
+<p>If you are assembling a <a class="reference internal" href="../dataset/#bundle-format"><span class="std std-ref">scene bundle</span></a>, you can provide a list of locations and posed USD assets. In the scene manifest, point <code class="docutils literal notranslate"><span class="pre">geometry_file</span></code> to the USD layer without people and <code class="docutils literal notranslate"><span class="pre">placement_candidates_file</span></code> to a JSON file with two fields.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">geometry_sha256</span></code> is the lowercase SHA-256 checksum of the root geometry file.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">candidates</span></code> is a list of locations. Each location has a unique ID, an XYZ position in meters and one or more poses.</p></li>
+</ul>
+<p>Here is one entry in <code class="docutils literal notranslate"><span class="pre">candidates</span></code>.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"candidate_01"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"position"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">],</span>
@@ -346,8 +372,7 @@
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>Use a unique identifier per location. Give each posed asset a valid default prim and an origin compatible with the candidate’s translation. Verify the full body at the proposed position and yaw, and check that different locations can coexist without overlap. Mark a candidate and pose verified only after those checks.</p>
-<p>The sampler trusts the recorded collision checks. Freeze referenced geometry and assets alongside the root layer because its checksum covers only that file.</p>
+<p>The sampler picks each location at most once and selects one pose there. It resolves <code class="docutils literal notranslate"><span class="pre">asset_file</span></code> relative to the scene directory, places the asset’s default prim at <code class="docutils literal notranslate"><span class="pre">position</span></code> and rotates it around Z. Check that the body fits at that position and yaw and that nearby locations can be occupied together. The sampler reads the collision flags on the location and pose without running another collision test.</p>
 </section>
 </section>
 

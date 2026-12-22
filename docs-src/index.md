@@ -1,33 +1,30 @@
 # DisasterWorld
 
-DisasterWorld is a benchmark for survivor search in the immediate aftermath of a disaster. Run a search policy in Isaac Sim with AirStack, or use Blender to build a new environment and export it to OpenUSD.
+Run a team of drones in Isaac Sim or build a disaster scene in Blender. The [installation guide](installation.md) covers both tools, and you can install either one on its own.
 
 ```{container} workflows
 - [Run a benchmark](configuration.md)
 
-  Select a scene, survivor layout, search policy and fleet size. Inspect the search areas before launching, then score the team's reports.
+  Pick a scene, a search policy and the number of drones. Preview each drone’s search area, launch the mission and score the run.
 
 - [Build a scene](scene-builder.md)
 
-  Choose a disaster, terrain and damage level. Place survivors, inspect the editable Blender scene and run the exported USD with a planner.
+  Set the disaster, terrain, damage level and survivor count in a JSON file. Open the result in Blender or fly in the exported OpenUSD scene.
 ```
 
-## Get started
+## Find the files you need
 
-Follow the [installation guide](installation.md) for the runtime, the builder or both. The two workflows use separate inputs.
+- **Missions** use [`configs/default.yaml`](configuration.md#save-a-mission-configuration) and load the [scene bundle](dataset.md) from `data/disasterworld/`.
+- **The scene builder** reads [`configs/scene.json`](scene-builder.md#choose-the-environment) and loads the [asset library](scene-builder.md#asset-library) from `data/assets/`.
 
-| Workflow | Configuration | Data |
-| --- | --- | --- |
-| Benchmark | `configs/default.yaml` | [Scene bundle](dataset.md) under `data/disasterworld/` |
-| Scene builder | `configs/scene.json` | [Asset library](scene-builder.md#asset-library) under `data/assets/` |
+## More guides
 
-The benchmark spans **120 tasks** across 24 damaged environments. Each environment has five survivor layouts. To compare policies, hold the environment, survivor layout, fleet size and mission budget fixed. Use [additional survivor placements](survivors.md) or a new build for separate experiments.
-
-## Extend the benchmark
-
-- [Add a ROS 2 search policy](custom-baselines.md) using the example AirStack module.
-- [Connect a vision-language model](vlm-api.md) to the cooperative planner.
-- [Evaluate saved episodes](evaluation.md) with the same matching rule for every policy.
+- [Score a run](evaluation.md) and read the metrics in `metrics.json`.
+- [Change survivor locations](survivors.md) without rebuilding the scene.
+- [Add a search policy](custom-baselines.md) with the ROS 2 example.
+- [Share an inference server](inference.md) across drones or connect your own model.
+- [Find camera topics and other AirStack interfaces](modules.md).
+- [Troubleshoot setup, scene generation and flight](troubleshooting.md).
 
 [Source code](https://github.com/DisasterWorld/DisasterWorld) · [Paper](https://arxiv.org/abs/2612.06219) · [Project video](https://disasterworld.github.io/video/)
 
@@ -65,6 +62,6 @@ survivors
 
 custom-baselines
 modules
-vlm-api
+inference
 troubleshooting
 ```

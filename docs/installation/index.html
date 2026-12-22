@@ -263,7 +263,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../custom-baselines/">Add a baseline</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/">AirStack integration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../vlm-api/">Configure the vision-language model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../inference/">Inference servers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 </ul>
 
@@ -309,62 +309,92 @@
         <article role="main" id="furo-main-content">
           <section id="installation">
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h1>
-<p>The <code class="docutils literal notranslate"><span class="pre">dw</span></code> launcher manages the AirStack runtime and the Blender builder independently. Use the combined setup to generate scenes and fly missions on the same machine.</p>
+<p>Install the AirStack runtime to fly missions, the Blender scene builder to create environments, or both. You can preview a scene layout with Python alone.</p>
 <section id="prerequisites">
 <h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading">¶</a></h2>
-<ul class="simple">
-<li><p><strong>Both workflows</strong> use Git and Python 3.10 or later with <code class="docutils literal notranslate"><span class="pre">venv</span></code> or <code class="docutils literal notranslate"><span class="pre">uv</span></code>. The launcher creates a virtual environment on first use.</p></li>
-<li><p><strong>Benchmark</strong> runs on Linux x86-64 with Docker Engine, Docker Compose 2.30 or later, a compatible NVIDIA GPU and driver, and the <a class="reference external" href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html">NVIDIA Container Toolkit</a>. Check <a class="reference external" href="https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html">Isaac Sim hardware requirements</a>, <code class="docutils literal notranslate"><span class="pre">nvidia-smi</span></code> and Docker GPU access before installation.</p></li>
-<li><p><strong>Scene builder</strong> uses Docker with Blender in a separate image. A <a class="reference internal" href="../scene-builder/#native-blender"><span class="std std-ref">native installation</span></a> can use Blender 4.5 LTS and Python 3.11 or later. Creating a scene does not require Isaac Sim, ROS or a running mission.</p></li>
-</ul>
-<p>Allow space for container images, downloaded models, the data you use and the generated scenes. The first build needs internet access. A single GPU can run both simulation and inference if it has enough memory for the chosen policy and fleet.</p>
-</section>
-<section id="install-both-workflows">
-<h2>Install both workflows<a class="headerlink" href="#install-both-workflows" title="Link to this heading">¶</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/DisasterWorld/DisasterWorld.git<span class="w"> </span>disasterworld<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>disasterworld<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./dw<span class="w"> </span>setup<span class="w"> </span>--with-builder
-</pre></div>
-</div>
-<p>Setup checks the host, installs the versions listed in <code class="docutils literal notranslate"><span class="pre">configs/release.lock.yaml</span></code> under <code class="docutils literal notranslate"><span class="pre">.runtime/</span></code>, registers the AirStack modules and builds the simulation images and ROS 2 Jazzy workspace. The <code class="docutils literal notranslate"><span class="pre">--with-builder</span></code> flag also builds the Blender image. No manual edits to AirStack are required.</p>
-<p>You can skip optional AirLab sign-in at the prompt or pass <code class="docutils literal notranslate"><span class="pre">--public-only</span></code>. Keep the managed checkouts clean so setup can select the pinned revisions.</p>
-</section>
-<section id="install-one-workflow">
-<h2>Install one workflow<a class="headerlink" href="#install-one-workflow" title="Link to this heading">¶</a></h2>
-<p>From the root of a DisasterWorld checkout, use either command independently.</p>
+<p>Install Git and Python 3.10 or later with <code class="docutils literal notranslate"><span class="pre">venv</span></code> or <code class="docutils literal notranslate"><span class="pre">uv</span></code>. The first time you run <code class="docutils literal notranslate"><span class="pre">./dw</span></code>, it creates a virtual environment in <code class="docutils literal notranslate"><span class="pre">.venv/</span></code> and installs the Python dependencies.</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Command</p></th>
-<th class="head"><p>Installs</p></th>
+<tr class="row-odd"><th class="head"><p>Task</p></th>
+<th class="head"><p>Additional requirements</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">setup</span></code></p></td>
-<td><p>AirStack, Isaac Sim integration, MIGHTY and search policies</p></td>
+<tr class="row-even"><td><p>Fly in Isaac Sim</p></td>
+<td><p>Linux x86-64, Docker Engine, Docker Compose 2.30 or later, an <a class="reference external" href="https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html">NVIDIA GPU and driver supported by Isaac Sim</a> and the <a class="reference external" href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html">NVIDIA Container Toolkit</a></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">scene</span> <span class="pre">image</span></code></p></td>
-<td><p>Blender and its scene generation dependencies</p></td>
+<tr class="row-odd"><td><p>Build a scene in Docker</p></td>
+<td><p>Docker Engine. The image includes Blender.</p></td>
+</tr>
+<tr class="row-even"><td><p>Build a scene with <a class="reference internal" href="../scene-builder/#native-blender"><span class="std std-ref">native Blender</span></a></p></td>
+<td><p>Blender 4.5 LTS and Python 3.11 or later</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>To inspect module registration before building the runtime, run <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">setup</span> <span class="pre">--skip-build</span></code>, then <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">build</span></code> when ready. The builder also creates its image automatically on the first full build.</p>
+</section>
+<section id="install-both-tools">
+<h2>Install both tools<a class="headerlink" href="#install-both-tools" title="Link to this heading">¶</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/DisasterWorld/DisasterWorld.git<span class="w"> </span>disasterworld<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>disasterworld<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./dw<span class="w"> </span>setup<span class="w"> </span>--with-builder
+</pre></div>
+</div>
+<p>Setup downloads the versions in <a class="reference external" href="https://github.com/DisasterWorld/DisasterWorld/blob/main/configs/release.lock.yaml"><code class="docutils literal notranslate"><span class="pre">configs/release.lock.yaml</span></code></a> into <code class="docutils literal notranslate"><span class="pre">.runtime/</span></code>, registers the <a class="reference internal" href="../modules/"><span class="std std-doc">AirStack modules</span></a> and builds the simulation images and ROS 2 Jazzy workspace. The <code class="docutils literal notranslate"><span class="pre">--with-builder</span></code> flag also builds the Blender image.</p>
+<p>At the optional AirLab sign-in prompt, press Enter to skip it. To skip the prompt entirely, add <code class="docutils literal notranslate"><span class="pre">--public-only</span></code> to the setup command.</p>
+</section>
+<section id="install-one-tool">
+<h2>Install one tool<a class="headerlink" href="#install-one-tool" title="Link to this heading">¶</a></h2>
+<p>Clone the repository and open its directory.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/DisasterWorld/DisasterWorld.git<span class="w"> </span>disasterworld
+<span class="nb">cd</span><span class="w"> </span>disasterworld
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>AirStack runtime</strong> — Run <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">setup</span></code>. To register the modules now and build the images later, run <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">setup</span> <span class="pre">--skip-build</span></code> followed by <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">build</span></code> when you’re ready.</p></li>
+<li><p><strong>Scene builder</strong> — Run <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">scene</span> <span class="pre">image</span></code> to build the Docker image now, or let <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">scene</span> <span class="pre">build</span></code> create it on first use.</p></li>
+</ul>
 </section>
 <section id="add-your-data">
 <h2>Add your data<a class="headerlink" href="#add-your-data" title="Link to this heading">¶</a></h2>
-<p><strong>For benchmark runs</strong>, install the <a class="reference internal" href="../dataset/"><span class="std std-doc">scene bundle</span></a> under <code class="docutils literal notranslate"><span class="pre">data/disasterworld/</span></code>. For example, the first suburban fire scene should have a manifest at <code class="docutils literal notranslate"><span class="pre">data/disasterworld/scenes/fire/suburban/level_1/manifest.json</span></code>. If you have a bundle URL and checksum, the <a class="reference internal" href="../dataset/#install-a-bundle"><span class="std std-ref">download command</span></a> handles verification and extraction.</p>
-<p><strong>For new scenes</strong>, unpack the <a class="reference internal" href="../scene-builder/#asset-library"><span class="std std-ref">asset library</span></a> into <code class="docutils literal notranslate"><span class="pre">data/assets/</span></code>. The library contains reusable components. You can build a custom environment without installing the benchmark scene bundle.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Task</p></th>
+<th class="head"><p>What to unpack</p></th>
+<th class="head"><p>Default location</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Run a benchmark</p></td>
+<td><p><a class="reference internal" href="../dataset/#install-a-bundle"><span class="std std-ref">Scene bundle</span></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data/disasterworld/scenes/</span></code> holds the maps.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Build a new scene</p></td>
+<td><p><a class="reference internal" href="../scene-builder/#asset-library"><span class="std std-ref">Asset library</span></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data/assets/</span></code> holds the building and survivor assets.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>You can <a class="reference internal" href="../scene-builder/#fly-in-your-scene"><span class="std std-ref">register your own scene</span></a> and fly in it without downloading the benchmark maps.</p>
 </section>
 <section id="check-your-installation">
 <h2>Check your installation<a class="headerlink" href="#check-your-installation" title="Link to this heading">¶</a></h2>
-<p>With the corresponding data installed, try one of these checks from the repository root.</p>
+<p>Run the examples from the repository root after installing the data for that task.</p>
+<section id="preview-a-mission">
+<h3>Preview a mission<a class="headerlink" href="#preview-a-mission" title="Link to this heading">¶</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>run<span class="w"> </span>--scene<span class="w"> </span>fire/suburban/level_1<span class="w"> </span>--robots<span class="w"> </span><span class="m">4</span><span class="w"> </span>--baseline<span class="w"> </span>frontier<span class="w"> </span>--dry-run
 </pre></div>
 </div>
-<p>This validates the <a class="reference internal" href="../configuration/"><span class="std std-doc">mission configuration</span></a> and writes a launch plan and assignment preview without starting containers.</p>
+<p>The launcher checks the scene and container configuration, then prints the path to <code class="docutils literal notranslate"><span class="pre">assignments.svg</span></code>. Open it to see the four starting positions and search areas. Remove <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> to <a class="reference internal" href="../configuration/"><span class="std std-doc">launch the mission</span></a>.</p>
+</section>
+<section id="preview-a-scene">
+<h3>Preview a scene<a class="headerlink" href="#preview-a-scene" title="Link to this heading">¶</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>scene<span class="w"> </span>build<span class="w"> </span>--plan-only<span class="w"> </span>--output<span class="w"> </span>results/preview
 </pre></div>
 </div>
-<p>This writes a <a class="reference internal" href="../scene-builder/"><span class="std std-doc">scene plan</span></a> without starting Blender. A successful plan verifies the layout inputs. Assembly also requires the Blender packs and any survivor assets used by the scene.</p>
+<p>Open the <code class="docutils literal notranslate"><span class="pre">.plan.json</span></code> file in <code class="docutils literal notranslate"><span class="pre">results/preview/</span></code> to see the layout. This step uses the planning data from the asset library. The <a class="reference internal" href="../scene-builder/#preview-and-export"><span class="std std-ref">full build</span></a> loads the Blender files as well.</p>
+</section>
 </section>
 </section>
 
@@ -422,10 +452,14 @@
             <ul>
 <li><a class="reference internal" href="#">Installation</a><ul>
 <li><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
-<li><a class="reference internal" href="#install-both-workflows">Install both workflows</a></li>
-<li><a class="reference internal" href="#install-one-workflow">Install one workflow</a></li>
+<li><a class="reference internal" href="#install-both-tools">Install both tools</a></li>
+<li><a class="reference internal" href="#install-one-tool">Install one tool</a></li>
 <li><a class="reference internal" href="#add-your-data">Add your data</a></li>
-<li><a class="reference internal" href="#check-your-installation">Check your installation</a></li>
+<li><a class="reference internal" href="#check-your-installation">Check your installation</a><ul>
+<li><a class="reference internal" href="#preview-a-mission">Preview a mission</a></li>
+<li><a class="reference internal" href="#preview-a-scene">Preview a scene</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

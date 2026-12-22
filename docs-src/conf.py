@@ -20,6 +20,7 @@ html_title = "DisasterWorld Documentation"
 html_baseurl = "https://disasterworld.github.io/docs/"
 templates_path = ["_templates"]
 html_static_path = ["stylesheets", "licenses"]
+html_extra_path = ["redirects"]
 html_css_files = ["extra.css"]
 html_copy_source = False
 html_show_sourcelink = False

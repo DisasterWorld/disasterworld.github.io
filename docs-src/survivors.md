@@ -1,23 +1,23 @@
 # Resample survivors
 
-Use `survivors generate` to create another search task on a fixed benchmark environment that includes **people-free geometry and verified placement candidates**. The command samples eligible locations and poses without rebuilding roads, buildings or debris. To create positions from new geometry, use the [scene builder](scene-builder.md).
+Use `./dw survivors generate` to move survivors around a benchmark scene while keeping the buildings, roads and debris fixed. For a scene you built yourself, change `survivor_seed` in the [scene configuration](scene-builder.md) and rebuild it.
 
 ## Generate a task
 
-This example selects five locations on a suburban fire map. Use a new directory under `dataset.root` for each generated task.
+This example places five survivors in a suburban fire scene.
 
 ```bash
 ./dw survivors generate --scene fire/suburban/level_1 \
   --seed 7 --count 5 --output data/disasterworld/generated/fire-task-7
 ```
 
-Sampling is deterministic for a fixed input bundle and seed. Each location can have several poses and can be selected only once. The requested count must be positive. The sampler reads each benchmark scene’s placement bank directly. It respects pose and location conflicts, so the number of compatible survivors can be lower than the number of candidate poses. If the requested set cannot be placed, reduce the count or try a different seed.
+The command reads the scene's placement bank, a set of locations and poses checked against that scene's geometry. The same seed and count give you the same placements. Change `--seed` to draw a new set and give it a fresh output directory under `dataset.root`.
 
-The generator writes `scene.usda`, `ground_truth.json` and `generated_task.json`. The USD references the original geometry and selected assets, so keep the dataset directory structure intact.
+Some poses share a location or would overlap if used together. If you see `Only … compatible placements`, try a lower `--count` or another seed. The command saves a task only when it can place everyone you requested.
 
 ## Run the task
 
-Supply the same source scene and a task path **relative to the dataset root**.
+Use the same `--scene` as before. Pass the path to `generated_task.json` **relative to the dataset root**. With the default configuration, that means dropping the `data/disasterworld/` prefix from the path.
 
 ```bash
 ./dw run --scene fire/suburban/level_1 \
@@ -25,11 +25,24 @@ Supply the same source scene and a task path **relative to the dataset root**.
   --robots 4 --baseline frontier
 ```
 
-The runtime checks the scene identifier and the geometry checksum. It records the task as synthetic for evaluation. The five fixed benchmark variants stay unchanged.
+The output directory from the generation step contains three files.
+
+| File | Contents |
+| --- | --- |
+| `generated_task.json` | Source scene, geometry checksum, seed and paths to the other two files. |
+| `scene.usda` | USD layer that combines the existing geometry with the selected survivors. Its references depend on the original dataset files. |
+| `ground_truth.json` | Survivor IDs and world positions used by the [evaluator](evaluation.md). |
+
+The runtime checks that the scene and geometry match the generated task. To return to one of the five fixed layouts, omit `--generated-task` and select `--survivor-variant 1` through `5`.
 
 ## Supply your own candidates
 
-For an independently prepared bundle, you can supply a candidate list instead of a benchmark placement bank. A compatible [scene manifest](dataset.md#bundle-format) includes `geometry_file` and `placement_candidates_file`. The candidate file contains `geometry_sha256`, the lowercase SHA-256 digest of the people-free root layer, and a `candidates` array. A single entry looks like this.
+If you are assembling a [scene bundle](dataset.md#bundle-format), you can provide a list of locations and posed USD assets. In the scene manifest, point `geometry_file` to the USD layer without people and `placement_candidates_file` to a JSON file with two fields.
+
+- `geometry_sha256` is the lowercase SHA-256 checksum of the root geometry file.
+- `candidates` is a list of locations. Each location has a unique ID, an XYZ position in meters and one or more poses.
+
+Here is one entry in `candidates`.
 
 ```json
 {
@@ -45,6 +58,4 @@ For an independently prepared bundle, you can supply a candidate list instead of
 }
 ```
 
-Use a unique identifier per location. Give each posed asset a valid default prim and an origin compatible with the candidate's translation. Verify the full body at the proposed position and yaw, and check that different locations can coexist without overlap. Mark a candidate and pose verified only after those checks.
-
-The sampler trusts the recorded collision checks. Freeze referenced geometry and assets alongside the root layer because its checksum covers only that file.
+The sampler picks each location at most once and selects one pose there. It resolves `asset_file` relative to the scene directory, places the asset's default prim at `position` and rotates it around Z. Check that the body fits at that position and yaw and that nearby locations can be occupied together. The sampler reads the collision flags on the location and pose without running another collision test.

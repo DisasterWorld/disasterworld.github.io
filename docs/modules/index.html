@@ -10,7 +10,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Configure the vision-language model" href="../vlm-api/"><link rel="prev" title="Add a baseline" href="../custom-baselines/">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Inference servers" href="../inference/"><link rel="prev" title="Add a baseline" href="../custom-baselines/">
         <link rel="canonical" href="https://disasterworld.github.io/docs/modules/">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
@@ -263,7 +263,7 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../custom-baselines/">Add a baseline</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">AirStack integration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../vlm-api/">Configure the vision-language model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../inference/">Inference servers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 </ul>
 
@@ -309,51 +309,81 @@
         <article role="main" id="furo-main-content">
           <section id="airstack-integration">
 <h1>AirStack integration<a class="headerlink" href="#airstack-integration" title="Link to this heading">¶</a></h1>
-<p><a class="reference internal" href="../installation/"><span class="std std-doc">Setup</span></a> installs the AirStack and Pegasus revisions in <a class="reference external" href="https://github.com/DisasterWorld/DisasterWorld/blob/main/configs/release.lock.yaml">the release lock</a>. It registers modules in <code class="docutils literal notranslate"><span class="pre">modules.repos</span></code> and uses the AirStack module CLI to generate the ROS 2 and simulator overlays. The Blender builder runs separately and hands off a static scene through the <a class="reference internal" href="../dataset/#bundle-format"><span class="std std-ref">dataset manifest</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">setup</span></code> installs AirStack and Pegasus at the revisions in <a class="reference external" href="https://github.com/DisasterWorld/DisasterWorld/blob/main/configs/release.lock.yaml"><code class="docutils literal notranslate"><span class="pre">configs/release.lock.yaml</span></code></a>. It registers the modules in AirStack’s <code class="docutils literal notranslate"><span class="pre">modules.repos</span></code> and runs the AirStack module CLI to configure the simulator and ROS 2 workspace.</p>
 <section id="components">
 <h2>Components<a class="headerlink" href="#components" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Component</p></th>
-<th class="head"><p>Responsibility</p></th>
+<tr class="row-odd"><th class="head"><p>Module</p></th>
+<th class="head"><p>What it does</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">asm_disasterworld_sim</span></code></p></td>
-<td><p>Load the local USD stage and aircraft in Isaac Sim, configure sensors and attach runtime fire effects.</p></td>
+<td><p>Loads the USD scene and drones in Isaac Sim, configures sensors and adds fire effects.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">asm_disasterworld_ros</span></code></p></td>
-<td><p>Run search policies, coordinate the <code class="docutils literal notranslate"><span class="pre">SurvivorSearch</span></code> action and record reports and trajectories.</p></td>
+<td><p>Runs the search policies, handles the <code class="docutils literal notranslate"><span class="pre">SurvivorSearch</span></code> action and records detections and trajectories.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">asm_mighty</span></code></p></td>
-<td><p>Plan and follow motion goals within the configured navigation limits.</p></td>
+<td><p>Builds the map from LiDAR scans and plans motion to each goal.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">asm_offboard</span></code></p></td>
-<td><p>Serve the local detector, BLIP and the optional local VLM.</p></td>
+<td><p>Runs the <a class="reference internal" href="../inference/"><span class="std std-doc">inference servers</span></a> shared by the drones.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">asm_rayfronts</span></code></p></td>
-<td><p>Supply the semantic mapping service for RAVEN.</p></td>
+<td><p>Builds a semantic map for each drone running RAVEN.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The CoNavGPT and RAVEN policies adapt <a class="reference external" href="https://github.com/ybgdgh/Co-NavGPT2">Co-NavGPT2</a> and <a class="reference external" href="https://github.com/castacks/RAVEN">RAVEN</a>. See the <a class="reference external" href="https://github.com/DisasterWorld/DisasterWorld/blob/main/NOTICE.md">source notices</a> for attribution and the <a class="reference external" href="https://github.com/RayFronts/RayFronts">RayFronts repository</a> for mapper details.</p>
 </section>
 <section id="aircraft-and-observations">
 <h2>Aircraft and observations<a class="headerlink" href="#aircraft-and-observations" title="Link to this heading">¶</a></h2>
-<p>Each simulated aircraft uses PX4, MAVROS, ROS 2, MIGHTY and LiDAR mapping. A single 480 × 300 RGB camera provides color, metric planar depth and camera calibration. The Ouster LiDAR supplies range data independently of the camera.</p>
-<p>AirStack retains the <code class="docutils literal notranslate"><span class="pre">sensors/front_stereo</span></code> topic namespace for compatibility. The standard policies use the left camera topics. RAVEN uses the right camera topics for RayFronts. Each aircraft publishes one camera view. Sensor delivery in wall time depends on simulator speed and system load.</p>
+<p>Each drone runs PX4, MAVROS, ROS 2 and MIGHTY. Isaac Sim provides one 480 × 300 camera view with RGB and metric depth, plus an Ouster LiDAR point cloud.</p>
+<p>Use these topics to read observations from the first drone in its ROS domain. For another drone, replace <code class="docutils literal notranslate"><span class="pre">robot_1</span></code> with its name.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Observation</p></th>
+<th class="head"><p>ROS 2 topic</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Color image</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/robot_1/sensors/front_stereo/left/image_rect</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Planar depth in meters</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/robot_1/sensors/front_stereo/left/depth_ground_truth</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Camera calibration</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/robot_1/sensors/front_stereo/left/camera_info</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>LiDAR point cloud</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/robot_1/sensors/ouster/point_cloud</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Odometry</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/robot_1/odometry_conversion/odometry</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The camera topics retain AirStack’s <code class="docutils literal notranslate"><span class="pre">front_stereo</span></code> name. RAVEN uses <code class="docutils literal notranslate"><span class="pre">right</span></code> in place of <code class="docutils literal notranslate"><span class="pre">left</span></code> for RayFronts. Each drone publishes just one view.</p>
 </section>
 <section id="task-interface">
 <h2>Task interface<a class="headerlink" href="#task-interface" title="Link to this heading">¶</a></h2>
-<p>Each drone has its own ROS domain. The runtime bridges selected observation and planning topics into the team domain for cooperative policies. The controller waits for odometry, arms each drone, takes off and starts the search on a common simulation clock.</p>
-<p>Policies receive public boundaries, spawn coordinates and observations. They publish paths on <code class="docutils literal notranslate"><span class="pre">/robot_N/global_plan</span></code> and detections on <code class="docutils literal notranslate"><span class="pre">/robot_N/disasterworld/reports</span></code>. The dataset and evaluator annotations stay outside the policy containers. The <a class="reference internal" href="../custom-baselines/"><span class="std std-doc">baseline guide</span></a> describes how to add a policy.</p>
+<p>The <a class="reference internal" href="../configuration/"><span class="std std-doc">mission launcher</span></a> assigns each drone its own ROS domain and forwards selected topics to domain 0 for team planning. After takeoff, the controller starts all drones on a common simulation clock.</p>
+<p>Read each drone’s spawn position and search boundary from <code class="docutils literal notranslate"><span class="pre">/task/policy_task.json</span></code> in the robot container. Publish a path to <code class="docutils literal notranslate"><span class="pre">/robot_N/global_plan</span></code> and detections to <code class="docutils literal notranslate"><span class="pre">/robot_N/disasterworld/reports</span></code>. The <a class="reference internal" href="../custom-baselines/"><span class="std std-doc">baseline guide</span></a> shows the message fields and how to register a policy.</p>
 </section>
 <section id="development-checkouts">
 <h2>Development checkouts<a class="headerlink" href="#development-checkouts" title="Link to this heading">¶</a></h2>
-<p>Use <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">setup</span> <span class="pre">--airstack-dir</span> <span class="pre">/path/to/AirStack</span></code> to select an existing clean checkout at the pinned revision. To develop local modules, use <code class="docutils literal notranslate"><span class="pre">--module-dir</span></code> with the parent directory of the module folders. Setup checks for <code class="docutils literal notranslate"><span class="pre">module.yaml</span></code> and records local checkouts in the version information.</p>
-<p>For upstream packaging and module conventions, see the <a class="reference external" href="https://docs.theairlab.org/">AirStack documentation</a>.</p>
+<p>To use an existing AirStack checkout and local modules, give <code class="docutils literal notranslate"><span class="pre">setup</span></code> their paths.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>setup<span class="w"> </span>--airstack-dir<span class="w"> </span>/path/to/AirStack<span class="w"> </span>--module-dir<span class="w"> </span>/path/to/modules
+</pre></div>
+</div>
+<p>Both flags are optional. Setup checks out the AirStack revision in the release file. If switching revisions would affect tracked changes, setup stops. Under <code class="docutils literal notranslate"><span class="pre">--module-dir</span></code>, it looks for directories such as <code class="docutils literal notranslate"><span class="pre">asm_mighty/</span></code> with a <code class="docutils literal notranslate"><span class="pre">module.yaml</span></code> file. It downloads the pinned version of any missing module.</p>
+<p>See the <a class="reference external" href="https://docs.theairlab.org/">AirStack documentation</a> for module packaging and the <a class="reference external" href="https://github.com/DisasterWorld/DisasterWorld/blob/main/NOTICE.md">source notices</a> for the upstream implementations.</p>
 </section>
 </section>
 
@@ -362,12 +392,12 @@
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../vlm-api/">
+          <a class="next-page" href="../inference/">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Configure the vision-language model</div>
+                <div class="title">Inference servers</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

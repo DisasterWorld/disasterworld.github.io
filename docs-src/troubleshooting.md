@@ -2,34 +2,74 @@
 
 ## Installation and data
 
-**The simulator cannot see a GPU.** Check `nvidia-smi`, `docker info`, `docker compose version` and NVIDIA Container Toolkit access from the same account that runs `./dw`. Confirm that the GPU and driver meet [Isaac Sim requirements](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html).
+### Isaac Sim can’t see the GPU
 
-**Setup finds tracked changes in a managed checkout.** Preserve those changes in your development checkout. Use a separate clean checkout at the revision in `configs/release.lock.yaml` for the benchmark.
+Run these checks from the same account you use for `./dw`.
 
-**A scene manifest is missing.** Check that `dataset.root` contains `scenes/` directly and that the selected scene ID matches its subdirectory. Relative paths resolve from the chosen mission YAML. See [install a bundle](dataset.md#install-a-bundle) or [register a custom build](scene-builder.md#fly-in-your-scene).
+```bash
+nvidia-smi
+docker info
+docker compose version
+```
 
-**A download fails verification.** Check that the archive URL and SHA-256 digest describe the same version. Retry the command with that pair. Use an empty destination when installing a different archive.
+If `nvidia-smi` lists the GPU but Docker can’t use it, check the [NVIDIA Container Toolkit setup](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). The [installation guide](installation.md) lists the driver and Compose requirements.
+
+### Setup stops because a checkout has local changes
+
+Setup needs to switch to the revision in `configs/release.lock.yaml`. To leave your work in place, point `--airstack-dir` at a clean AirStack checkout or use [local module directories](modules.md#development-checkouts).
+
+### The launcher can’t find a scene manifest
+
+For `--scene fire/suburban/level_1`, the default path is `data/disasterworld/scenes/fire/suburban/level_1/manifest.json`. If your data is elsewhere, set `dataset.root` to the directory containing `scenes/`. Relative paths start at the mission YAML’s directory.
+
+For a [custom build](scene-builder.md#fly-in-your-scene), run `./dw dataset register` with the exported stage first, then use `--scene custom/NAME`.
+
+### The download fails its checksum check
+
+Check that the [archive URL and SHA-256 checksum](dataset.md#install-a-bundle) refer to the same version. The downloader discards the failed archive, so running the command again downloads a fresh copy.
 
 ## Scene generation
 
-**Planning cannot find an index or Blender cannot find a pack.** Point `--assets` at the parent of `city/`, `suburban/` and `people/`. The [library layout](scene-builder.md#asset-library) differs from the benchmark scene directory.
+### The builder can’t find an index or Blender file
 
-**The plan contains no buildings.** Increase the footprint or change the layout and rerun `./dw scene build --plan-only`. The generator selects complete parcels, so small footprints can be empty.
+Point `--assets` at the [asset library](scene-builder.md#asset-library) directory containing `city/`, `suburban/` and `people/`. For example, if your index is `/data/assets/city/urban-sources.json`, use `--assets /data/assets`.
 
-**Fewer people appear than requested.** Inspect `requested`, `count` and `shortfall` in `.survivors.json`. Try a larger damaged area, a different survivor seed or an automatic count. Level 0 represents an intact environment.
+### The plan has no buildings
 
-**Textures are missing.** Keep the exported USD together with its relative texture directories, including `sky_textures/` and `survivor_textures/` when present. Register a fresh copy after correcting incomplete inputs.
+The builder only places parcels that fit entirely inside the scene. Increase `width` or `depth` in `configs/scene.json`, or change `layout`. Run `./dw scene build --plan-only` to check the new building count.
 
-**There are too few takeoff positions.** Check `.spawns.json`. The survey samples level pavement and rejects obstructed areas. Reduce the fleet size or build a scene with more clear road space.
+### The scene has fewer survivors than requested
+
+Open the `.survivors.json` file and check `requested`, `count` and `shortfall`. The builder can run out of suitable locations in the damaged area. Try another `survivor_seed` or a larger area. A scene with `level: 0` has no damage.
+
+### Textures are missing
+
+The USD loads textures relative to the stage. When moving the scene, copy the folders beside the `.usdc` file, including `sky_textures/`, `survivor_textures/` and `vendor_textures/` when present. The editable Blender file may still need the original asset library.
+
+### There aren’t enough takeoff positions
+
+Count the entries in `spawn_points` in the `.spawns.json` file. Set `--robots` to that number or fewer. If the list is empty, try a larger layout with more open, level pavement.
 
 ## Mission execution
 
-**The GPU runs out of memory.** Start with one robot and Frontier or Lawnmower. Check other GPU processes. If another GPU is available, move model services with `inference.gpu`. For a fire scene, reduce `simulation.fire.max_sites`. For CoNavGPT, an [external VLM](vlm-api.md) can replace the local model.
+### The GPU runs out of memory
 
-**An inference endpoint is unreachable.** Test the VLM base URL from the robot container's network. Check the model name and API key environment variable. A container's loopback address points to the container itself.
+Check GPU memory with `nvidia-smi`. To reduce memory use, try `--robots 1` or reduce `simulation.fire.max_sites` in a fire scene. If you have a second GPU, [move inference to it](inference.md#choose-a-gpu).
 
-**Takeoff fails or the clock stalls.** Inspect `container.log` and `reports/robot_N/policy.log` under the run directory. Check the simulator clock, odometry and PX4 preflight messages. The evaluator rejects incomplete missions.
+### A robot can’t reach an inference server
 
-**The Compose project is already running.** Use `./dw down` to stop a retained run. For independent installations, use distinct `runtime.project` values and nonoverlapping `runtime.network_subnet` ranges.
+Run `./dw config check --config configs/fire.yaml` with the path to your mission file. Check `inference.local_services` for the [servers](inference.md) that start locally. For a server running on the host, use an address reachable from the robot container. Inside the container, `localhost` points to the container itself.
 
-**PPL is unavailable.** Check `PPL_status` in `metrics.json`. A [validated reference route](evaluation.md#reference-routes) must match the exact discoveries, fleet size and starts. Progress and TIP can still be computed.
+If a [chat endpoint](configuration.md#connect-a-chat-endpoint) responds with an authentication or model error, check the API key environment variable and the model name.
+
+### Takeoff fails or the clock stops
+
+Open `container.log` in the run directory and look for PX4 preflight messages, missing odometry or a stalled simulation clock. For an error after takeoff, check the affected drone’s `reports/robot_N/policy.log` and `episode.json`.
+
+### The Compose project is already running
+
+If you started the previous run with `--keep-running`, stop it with `./dw down`. To run separate installations at the same time, give each one a distinct `runtime.project` and a nonoverlapping `runtime.network_subnet`.
+
+### PPL is missing
+
+Check `PPL_status` in `metrics.json`. PPL needs a [reference route](evaluation.md#reference-routes) for the survivors the team found, the number of drones and their starting positions. If the evaluator can’t find a match, it still returns Progress and TIP.

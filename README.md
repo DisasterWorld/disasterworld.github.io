@@ -1,41 +1,28 @@
 # DisasterWorld project page
 
-Source for the [DisasterWorld](https://disasterworld.github.io/) project page and documentation, including the documentation theme and build configuration. GitHub Pages serves the `main` branch root; `.nojekyll` keeps Jekyll from dropping the documentation's `_static/` directory.
-Built on the [Nerfies](https://github.com/nerfies/nerfies.github.io) template (Bulma, no build step).
-
-## Content
-
-Text and figures follow the [DisasterWorld paper](https://arxiv.org/abs/2612.06219). The [documentation](https://disasterworld.github.io/docs/) covers the AirStack benchmark and the Blender scene builder.
-
-Images in `static/images/` are web-sized copies of the paper's figures (JPEG, at most 2400 px wide for
-full-width figures and 960 px for grid tiles). GitHub rejects files over 100 MB.
-
-`static/videos/disasterworld.mp4` is the project video, compressed from `showcase/final_drafts/clean_no_music.mp4`
-in the coasei workspace (1080p H.264 CRF 27 capped at 1.6 Mb/s, AAC audio, `+faststart`; about 36 MB for 3 min), with
-a title-card poster `disasterworld.jpg`.
-
-The other videos in `static/videos/` are re-encoded from the reviewed scene clips (`showcase/scene_videos/usable_clips.md`
-in the coasei workspace): H.264 `.mp4`, no audio, `+faststart`, CRF 28, each with a `.jpg` poster taken at 1 s.
-`scenes/` clips are 1280 px wide (flyovers sped up 1.5x) and play forward once each in the Environments playlist,
-which then moves on to the next clip. `survivors/` clips are 960 px wide and play forward then in reverse at the same
-speed, so their loop has no jump back to the first frame. Name files `<disaster>_<locality>_<shot>`; the
-Environments clip list is the `SCENES` table in `static/js/index.js`.
+This repository contains the [project website](https://disasterworld.github.io/) and [documentation](https://disasterworld.github.io/docs/). For the simulator and scene builder, see [DisasterWorld](https://github.com/DisasterWorld/DisasterWorld).
 
 ## Preview locally
+
+Run the following command from the repository root, then open [the homepage](http://127.0.0.1:8000/) or [the docs](http://127.0.0.1:8000/docs/).
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-The project page uses plain HTML, CSS, and JavaScript. The rendered documentation is checked in, so viewing the site requires no build step or dependency installation.
-`static/js/index.js` provides a keyboard-accessible image viewer, the Environments player and playlist, and the
-scene-generation arrows; without JavaScript the text, figures and survivor clips still show, but those three do not.
+The homepage uses plain HTML, CSS and JavaScript. The repository includes the rendered documentation, so you can preview the whole site without installing the build tools.
 
-## Documentation
+## Edit the documentation
 
-Open the project page on port 8000 and select either Docs link. This directory contains the rendered [Furo](https://pradyunsg.me/furo/) documentation site with sidebar navigation, full-text search and light/dark themes.
+| To change | Edit |
+| --- | --- |
+| Guide text and examples | Markdown files under `docs-src/` |
+| Homepage and sidebar order | `docs-src/index.md` |
+| Sphinx and [Furo](https://pradyunsg.me/furo/) settings | `docs-src/conf.py` |
+| Custom styles | `docs-src/stylesheets/extra.css` |
+| Redirects for renamed pages | `docs-src/redirects/` |
 
-Edit pages in `docs-src/`, navigation in `docs-src/index.md`, and theme settings in `docs-src/conf.py`. Rebuilding requires Python 3.12 or later. To install the documentation build tools and rebuild:
+Use Python 3.12 or later to install the build tools and render the guides.
 
 ```bash
 python3 -m venv .venv
@@ -43,23 +30,28 @@ python3 -m venv .venv
 .venv/bin/python -m sphinx -b dirhtml -d .cache/sphinx -W --keep-going docs-src docs
 ```
 
-The build writes HTML, styles, JavaScript and the search index into `docs/`. Refresh the preview after rebuilding. Commit source changes and regenerated `docs/` together. Building the website does not require the DisasterWorld runtime or AirStack.
+After editing a guide, rerun the last command and refresh the preview. Sphinx writes the HTML, styles, scripts and search index to `docs/`.
 
-The documentation workflow checks the build and provides a downloadable artifact. GitHub Pages serves the committed `docs/`.
+## Publish changes
 
-The project page controls the Code and Dataset links separately from the documentation. Keep the header and the resource cards in sync when changing their availability.
+GitHub Pages serves the root of `main`. Include both `docs-src/` and the rebuilt `docs/` in a documentation update. If a URL changes, update `sitemap.xml` and add a redirect at the old path. The `.nojekyll` file lets Pages serve directories such as `docs/_static/`.
 
-The Task Formulation section uses a static, responsive flow figure for observations, team policy,
-detection reports, and evaluation. It follows `disaster-dataset/overleaf/sections/task.tex` and the detection
-matching protocol in `sections/evaluation.tex`. Keep it consistent with the manuscript when the
-task interface or evaluation protocol changes.
+The [documentation workflow](.github/workflows/docs.yml) checks the build and makes a copy available as a downloadable artifact.
 
-The observation example, `static/images/task/observation_tornado_suburban.jpg`, is a web-sized copy
-of `disaster_scene_review_corrected_2026-10-02/Tornado/Suburban/level_2/photos/close_damage_01.png`
-from the local scene review collection.
+## Update the project page
+
+Edit `index.html` for the main page. The Code and Dataset links each appear in the header and the resource cards. The Task Formulation figure follows the observation, reporting and matching definitions in the [paper](https://arxiv.org/abs/2612.06219), in `sections/task.tex` and `sections/evaluation.tex`.
+
+The image viewer, Environments playlist and scene generation controls live in `static/js/index.js`. To add a clip, put the video and its JPEG poster in `static/videos/` under the appropriate subdirectory. Use the same filename stem for both, such as `<disaster>_<locality>_<shot>`. Add environment clips to the `SCENES` table in `static/js/index.js`.
+
+### Image and video formats
+
+- Figures in `static/images/` are JPEGs up to 2400 px wide for full-width figures and 960 px for grid tiles.
+- The [project video](https://disasterworld.github.io/video/) uses H.264 at 1080p, CRF 27, a 1.6 Mb/s cap, AAC audio and `+faststart`. Its poster is `disasterworld.jpg`.
+- Scene and survivor clips use H.264 at CRF 28 with `+faststart`, no audio and posters taken at one second. Scene clips are 1280 px wide and play once per playlist cycle. Flyovers run at 1.5× speed. Survivor clips are 960 px wide and loop by playing forward and backward.
+
+The original video and clip list are `showcase/final_drafts/clean_no_music.mp4` and `showcase/scene_videos/usable_clips.md` in the project workspace. The observation image in `static/images/task/` comes from `disaster_scene_review_corrected_2026-10-02/Tornado/Suburban/level_2/photos/close_damage_01.png`.
 
 ## License
 
-This website is licensed under a
-[Creative Commons Attribution-ShareAlike 4.0 International License](http://creativecommons.org/licenses/by-sa/4.0/).
-Keep the Nerfies link in the footer.
+This site uses the [Nerfies template](https://github.com/nerfies/nerfies.github.io) and is licensed under [Creative Commons Attribution-ShareAlike 4.0 International](http://creativecommons.org/licenses/by-sa/4.0/). The footer includes the template attribution.

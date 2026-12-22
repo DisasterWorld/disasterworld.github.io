@@ -1,40 +1,40 @@
 # Scene bundles
 
-The benchmark pairs each damaged environment with five survivor layouts. The four disaster types, two localities and three damage levels give 24 environments and **120 search tasks**. Each benchmark environment covers 1 km × 1 km.
-
-| Selector | Values |
-| --- | --- |
-| Disaster | `earthquake`, `fire`, `hurricane`, `tornado` |
-| Locality | `urban`, `suburban` |
-| Damage level | `level_1` (light), `level_2` (moderate), `level_3` (major) |
-| Survivor variant | `1` through `5` |
-
-For example, this command selects a major urban earthquake and the second survivor layout.
+Use `--scene DISASTER/LOCALITY/level_N` to select a map and `--survivor-variant` to choose where the survivors appear. For example, this launches four drones in an urban area after a major earthquake, using the second survivor layout.
 
 ```bash
 ./dw run --scene earthquake/urban/level_3 --survivor-variant 2 \
   --robots 4 --baseline frontier
 ```
 
-[Custom environments](scene-builder.md) use the separate `custom/NAME` namespace. Keep their results separate from benchmark comparisons.
+Each of the 24 maps covers 1 km × 1 km and comes with five survivor layouts, for a total of 120 tasks.
+
+| Setting | Options |
+| --- | --- |
+| Disaster | `earthquake`, `fire`, `hurricane`, `tornado` |
+| Locality | `urban`, `suburban` |
+| Damage level | `level_1` (light), `level_2` (moderate), `level_3` (major) |
+| Survivor layout | `1` through `5` |
+
+If you [registered a scene](scene-builder.md#fly-in-your-scene) as `suburban-fire`, load it with `--scene custom/suburban-fire`.
 
 ## Install a bundle
 
-Unpack the scene bundle so that `scenes/` sits directly under `dataset.root`. The default is `data/disasterworld/` in the repository. Preserve relative paths when moving a bundle. The benchmark uses local USD references and does not need a Nucleus server.
+Unpack the archive into `data/disasterworld/`. The first suburban fire scene’s manifest will be at `data/disasterworld/scenes/fire/suburban/level_1/manifest.json`. If you unpack it elsewhere, set `dataset.root` in your [mission file](configuration.md#save-a-mission-configuration) to the directory that contains `scenes/`.
 
-For a hosted archive, set `DW_DATASET_URL` to the archive's HTTPS URL and `DW_DATASET_SHA256` to its 64-character lowercase SHA-256 checksum. Supply both to the downloader.
+To download and unpack a hosted bundle, set `DW_DATASET_URL` to the archive’s HTTPS address and `DW_DATASET_SHA256` to its 64-character lowercase SHA-256 checksum. Run the downloader from the repository root.
 
 ```bash
 ./dw dataset download --url "$DW_DATASET_URL" --sha256 "$DW_DATASET_SHA256"
 ```
 
-Alternatively set `dataset.download_url` and `dataset.sha256` in your mission YAML, then use `./dw dataset download --config configs/default.yaml` for the default file. Setup also downloads the archive when those fields are configured.
+You can also set `dataset.download_url` and `dataset.sha256` in `configs/default.yaml`. Both `./dw setup` and `./dw dataset download` read those settings.
 
-The downloader verifies the digest before extraction and refuses to replace a nonempty dataset directory. Rerun the same command to resume an interrupted transfer. Install the benchmark archive before registering custom scenes in the same root, or use separate roots.
+The downloader checks the archive before extracting it. If the transfer stops, rerun the command to resume it. If the destination already contains other scenes, choose an empty directory for `dataset.root`.
 
 ## Bundle format
 
-The archive must contain `scenes/` at its root. Include regular files and directories only. Each benchmark environment has one manifest at `scenes/DISASTER/LOCALITY/level_N/manifest.json`. The following abbreviated example shows a single variant.
+The downloader accepts tar archives with a top-level `scenes/` directory and regular files and directories only. Each map has a `scenes/DISASTER/LOCALITY/level_N/manifest.json` file. Here’s an example with one survivor layout.
 
 ```json
 {
@@ -46,18 +46,21 @@ The archive must contain `scenes/` at its root. Include regular files and direct
   "spawn_points": [[0,0,1],[3,0,1],[6,0,1],[9,0,1]],
   "variants": {
     "1": {
-      "stage_file": "variants/1/scene.usda",
-      "ground_truth_file": "variants/1/ground_truth.json"
+      "stage_file": "v1.usda",
+      "ground_truth_file": "v1.json"
     }
   },
-  "geometry_file": "geometry/scene.usda",
-  "placement_candidates_file": "placement_candidates.json"
+  "geometry_file": "geometry.usdc",
+  "placement_candidates_file": "candidates.json"
 }
 ```
 
-Paths in this manifest are relative to the directory containing it. Each variant pairs an OpenUSD stage with its own ground truth. The optional `geometry_file` and `placement_candidates_file` support [survivor resampling](survivors.md).
+File paths are relative to the manifest. The USD stage loads its layers and textures from the local bundle, so you can run it without a Nucleus server.
 
-- **Geometry.** Use meters, Z-up, a `/World` root and portable references. Include every referenced layer and texture. Test the stage in Isaac Sim after moving it to its destination.
-- **Search areas.** Supply convex XY polygons in world coordinates. The selected search region must fit inside `whole_map`.
-- **Spawns.** Supply ordered world XYZ positions. Check ground height, aircraft clearance and takeoff paths. The runtime checks finite coordinates, map containment and at least one meter of horizontal separation. These checks alone cannot establish collision safety.
-- **Ground truth.** Set `world_frame` to `world` and include a `survivors` array. Each entry needs a unique `id` and an XYZ `position`. Keep this file out of policy inputs. See [evaluation](evaluation.md) for reference routes.
+| Field | What it contains |
+| --- | --- |
+| `whole_map`, `affected_area` | Convex polygons in world XY coordinates, in meters. The search area must fit inside `whole_map`. |
+| `spawn_points` | World XYZ positions in drone order. The launcher checks that starts are inside the map and at least one meter apart horizontally. It doesn’t check for obstacles above them. |
+| `stage_file` | The OpenUSD scene for this layout, in meters with Z up and `/World` as its root. |
+| `ground_truth_file` | The [evaluator](evaluation.md) reads `world_frame: world` and a `survivors` array with a unique `id` and an XYZ `position` for each person. |
+| `geometry_file`, `placement_candidates_file` | Optional scene geometry without people and a list of possible placements for [resampling survivors](survivors.md). |

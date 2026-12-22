@@ -263,7 +263,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="custom-baselines/">Add a baseline</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/">AirStack integration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="vlm-api/">Configure the vision-language model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="inference/">Inference servers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a></li>
 </ul>
 
@@ -309,48 +309,33 @@
         <article role="main" id="furo-main-content">
           <section id="disasterworld">
 <h1>DisasterWorld<a class="headerlink" href="#disasterworld" title="Link to this heading">¶</a></h1>
-<p>DisasterWorld is a benchmark for survivor search in the immediate aftermath of a disaster. Run a search policy in Isaac Sim with AirStack, or use Blender to build a new environment and export it to OpenUSD.</p>
+<p>Run a team of drones in Isaac Sim or build a disaster scene in Blender. The <a class="reference internal" href="installation/"><span class="std std-doc">installation guide</span></a> covers both tools, and you can install either one on its own.</p>
 <div class="workflows docutils container">
 <ul>
 <li><p><a class="reference internal" href="configuration/"><span class="std std-doc">Run a benchmark</span></a></p>
-<p>Select a scene, survivor layout, search policy and fleet size. Inspect the search areas before launching, then score the team’s reports.</p>
+<p>Pick a scene, a search policy and the number of drones. Preview each drone’s search area, launch the mission and score the run.</p>
 </li>
 <li><p><a class="reference internal" href="scene-builder/"><span class="std std-doc">Build a scene</span></a></p>
-<p>Choose a disaster, terrain and damage level. Place survivors, inspect the editable Blender scene and run the exported USD with a planner.</p>
+<p>Set the disaster, terrain, damage level and survivor count in a JSON file. Open the result in Blender or fly in the exported OpenUSD scene.</p>
 </li>
 </ul>
 </div>
-<section id="get-started">
-<h2>Get started<a class="headerlink" href="#get-started" title="Link to this heading">¶</a></h2>
-<p>Follow the <a class="reference internal" href="installation/"><span class="std std-doc">installation guide</span></a> for the runtime, the builder or both. The two workflows use separate inputs.</p>
-<div class="table-wrapper colwidths-auto docutils container">
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Workflow</p></th>
-<th class="head"><p>Configuration</p></th>
-<th class="head"><p>Data</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Benchmark</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">configs/default.yaml</span></code></p></td>
-<td><p><a class="reference internal" href="dataset/"><span class="std std-doc">Scene bundle</span></a> under <code class="docutils literal notranslate"><span class="pre">data/disasterworld/</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>Scene builder</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">configs/scene.json</span></code></p></td>
-<td><p><a class="reference internal" href="scene-builder/#asset-library"><span class="std std-ref">Asset library</span></a> under <code class="docutils literal notranslate"><span class="pre">data/assets/</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The benchmark spans <strong>120 tasks</strong> across 24 damaged environments. Each environment has five survivor layouts. To compare policies, hold the environment, survivor layout, fleet size and mission budget fixed. Use <a class="reference internal" href="survivors/"><span class="std std-doc">additional survivor placements</span></a> or a new build for separate experiments.</p>
-</section>
-<section id="extend-the-benchmark">
-<h2>Extend the benchmark<a class="headerlink" href="#extend-the-benchmark" title="Link to this heading">¶</a></h2>
+<section id="find-the-files-you-need">
+<h2>Find the files you need<a class="headerlink" href="#find-the-files-you-need" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="custom-baselines/"><span class="std std-doc">Add a ROS 2 search policy</span></a> using the example AirStack module.</p></li>
-<li><p><a class="reference internal" href="vlm-api/"><span class="std std-doc">Connect a vision-language model</span></a> to the cooperative planner.</p></li>
-<li><p><a class="reference internal" href="evaluation/"><span class="std std-doc">Evaluate saved episodes</span></a> with the same matching rule for every policy.</p></li>
+<li><p><strong>Missions</strong> use <a class="reference internal" href="configuration/#save-a-mission-configuration"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">configs/default.yaml</span></code></span></a> and load the <a class="reference internal" href="dataset/"><span class="std std-doc">scene bundle</span></a> from <code class="docutils literal notranslate"><span class="pre">data/disasterworld/</span></code>.</p></li>
+<li><p><strong>The scene builder</strong> reads <a class="reference internal" href="scene-builder/#choose-the-environment"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">configs/scene.json</span></code></span></a> and loads the <a class="reference internal" href="scene-builder/#asset-library"><span class="std std-ref">asset library</span></a> from <code class="docutils literal notranslate"><span class="pre">data/assets/</span></code>.</p></li>
+</ul>
+</section>
+<section id="more-guides">
+<h2>More guides<a class="headerlink" href="#more-guides" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="evaluation/"><span class="std std-doc">Score a run</span></a> and read the metrics in <code class="docutils literal notranslate"><span class="pre">metrics.json</span></code>.</p></li>
+<li><p><a class="reference internal" href="survivors/"><span class="std std-doc">Change survivor locations</span></a> without rebuilding the scene.</p></li>
+<li><p><a class="reference internal" href="custom-baselines/"><span class="std std-doc">Add a search policy</span></a> with the ROS 2 example.</p></li>
+<li><p><a class="reference internal" href="inference/"><span class="std std-doc">Share an inference server</span></a> across drones or connect your own model.</p></li>
+<li><p><a class="reference internal" href="modules/"><span class="std std-doc">Find camera topics and other AirStack interfaces</span></a>.</p></li>
+<li><p><a class="reference internal" href="troubleshooting/"><span class="std std-doc">Troubleshoot setup, scene generation and flight</span></a>.</p></li>
 </ul>
 <p><a class="reference external" href="https://github.com/DisasterWorld/DisasterWorld">Source code</a> · <a class="reference external" href="https://arxiv.org/abs/2612.06219">Paper</a> · <a class="reference external" href="https://disasterworld.github.io/video/">Project video</a></p>
 <div class="toctree-wrapper compound">
@@ -407,8 +392,8 @@
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">DisasterWorld</a><ul>
-<li><a class="reference internal" href="#get-started">Get started</a></li>
-<li><a class="reference internal" href="#extend-the-benchmark">Extend the benchmark</a><ul>
+<li><a class="reference internal" href="#find-the-files-you-need">Find the files you need</a></li>
+<li><a class="reference internal" href="#more-guides">More guides</a><ul>
 </ul>
 </li>
 </ul>

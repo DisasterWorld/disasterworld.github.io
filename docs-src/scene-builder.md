@@ -1,123 +1,115 @@
 # Build a scene
 
-The scene builder runs Blender in the background. It lays out roads, terrain and buildings with interiors, applies damage, places survivors and exports an OpenUSD scene. Use the editable `.blend` for inspection and the `.usdc` for simulation.
+Run `./dw scene build` from the repository root to create an editable Blender scene and export it to OpenUSD. The builder runs independently of AirStack. Install the [benchmark runtime](installation.md) if you want to fly in the scene.
 
 ## Asset library
 
-Unpack the asset library under `data/assets/`, or pass its root to `--assets`. Keep the planning indexes and Blender packs from the same library version together.
+Unpack the asset library into `data/assets/`. If you store it elsewhere, pass the directory containing `city/`, `suburban/` and `people/` to `--assets`.
 
 ```text
 data/assets/
 ├── city/
 │   ├── urban-sources.json
-│   ├── designs.csv
 │   └── pack*.blend
 ├── suburban/
 │   ├── p0.json, p1.json, p2.json
-│   ├── designs.csv
 │   ├── suburban-assets.blend
 │   └── pack*.blend
 └── people/
     └── cast/
 ```
 
-A layout preview needs the selected locality's planning data. A full build also needs its asset packs and the cast for populated scenes. The [benchmark bundle](dataset.md) contains assembled scenes and serves a different purpose.
+A preview uses only the JSON files for the selected locality. A full build also loads the Blender packs and, for scenes with survivors, the people in `people/cast/`.
 
 ## Choose the environment
 
-Edit [`configs/scene.json`](https://github.com/DisasterWorld/DisasterWorld/blob/main/configs/scene.json), or save a separate JSON file and pass its path to `--config`. This example requests eight survivors in a 210 m × 210 m suburban fire.
+Edit [`configs/scene.json`](https://github.com/DisasterWorld/DisasterWorld/blob/main/configs/scene.json) or pass a different file with `--config`. The default scene is a 210 m × 210 m suburban fire with a target of eight survivors.
 
 ```json
 {
   "disaster": "fire",
   "locality": "suburban",
   "layout": 3,
+  "level": 3,
   "width": 210,
   "depth": 210,
-  "level": 3,
   "terrain": "rolling",
   "seed": 31,
   "terrain_seed": 31,
   "power_seed": 31,
   "occupancy_period": "day",
-  "survivor_seed": 23,
   "survivor_count": 8,
+  "survivor_seed": 23,
   "appearance": "original"
 }
 ```
 
-| Setting | Meaning |
+| Setting | Options |
 | --- | --- |
 | `disaster` | `earthquake`, `fire`, `hurricane` or `tornado` |
-| `locality`, `layout` | `urban` or `suburban` and a layout number from 1 to 3 |
-| `width`, `depth` | Positive footprint dimensions in meters along X and Y. Only complete parcels are placed. |
-| `level` | 0 for an intact environment, 1 for light damage, 2 for moderate damage or 3 for major damage |
+| `locality`, `layout` | Choose `urban` or `suburban` and a street layout from 1 to 3. |
+| `level` | 0 for intact, 1 for light damage, 2 for moderate damage or 3 for major damage |
+| `width`, `depth` | Positive dimensions in meters along the X and Y axes. The builder includes only parcels that fit entirely within the footprint. |
 | `terrain` | `flat`, `gentle`, `rolling` or `hilly` |
-| `seed` | Controls design choices, hazard patterns and damage. |
-| `terrain_seed`, `power_seed` | Control elevation and electrical faults independently. Both default to the scene seed. |
-| `occupancy_period` | `day` or `night` selects an occupancy model for the buildings. |
-| `survivor_seed` | Changes the people and their positions while keeping the damaged layout fixed. |
-| `survivor_count` | `"auto"` derives a target from the affected population. An integer requests a count. Zero creates a scene without people. |
-| `appearance` | `original` keeps the base materials. `auto` uses compatible optional materials and furniture when available. |
-
-Damage varies across the map. A failed feeder can darken a whole block, including intact buildings. A local failure can disconnect one property. Change only `power_seed` to compare outage patterns on the same terrain and damage field.
+| `seed` | Sets the building selection, hazard pattern and damage. |
+| `terrain_seed`, `power_seed` | Set terrain elevations and power outages independently. Both default to `seed`. |
+| `occupancy_period` | `day` or `night` sets building occupancy. |
+| `survivor_count` | Use `"auto"` for a target based on affected occupants, a positive integer for a specific target or `0` to omit people. |
+| `survivor_seed` | Changes the people and their positions while preserving the damaged layout. |
+| `appearance` | `original` uses the base materials. `auto` also loads compatible materials and furniture from the asset library’s optional `vendor/` directory. |
 
 ## Preview and export
 
-Run from the repository root. Preview a layout before committing to a large build.
+The optional preview writes the layout and estimated survivor count to a `.plan.json` file without starting Blender.
+
+```bash
+./dw scene build --plan-only --output results/preview
+```
+
+Run the full build to assemble the scene in Blender and export it to USD.
+
+```bash
+./dw scene build
+```
+
+The first build creates the Blender Docker image if it is missing. Each scene gets its own folder under `results/custom/`. The builder prints the paths to the `.blend` and `.usdc` files and saves the scene plan, survivor placements, takeoff positions and textures alongside them.
+
+To specify another configuration, library or output directory, pass the paths explicitly. Blender uses four CPU threads by default.
 
 ```bash
 ./dw scene build --config configs/scene.json --assets data/assets \
-  --output results/preview --plan-only
+  --output results/fire --threads 8
 ```
 
-Inspect the `.plan.json` file and the reported building count. A very small footprint can exclude every parcel. If that happens, increase the dimensions or choose another layout. A preview estimates the survivor workload before Blender checks each proposed location.
-
-Run the full build in a fresh output directory.
-
-```bash
-./dw scene build --config configs/scene.json --assets data/assets \
-  --output results/custom
-```
-
-The first build creates the Docker image unless you already ran `./dw scene image` or `./dw setup --with-builder`. The builder prints the output paths. Each build has its own directory under `--output`. Keep the files together. Use `--threads` to set the number of Blender CPU threads (default 4).
-
-| Output | How to use it |
-| --- | --- |
-| `.json` | Inspect the generated plan, hazards and electrical service. |
-| `.blend` | Open the scene in Blender with its asset library available. |
-| `.survivors.json` | Check the requested and accepted counts, positions and any shortfall. |
-| `.spawns.json` | Inspect candidate road takeoff positions from the Blender survey. |
-| `.usdc` | Load the static geometry in a USD viewer or register it for flight. |
-| `sky_textures/`, `survivor_textures/`, `vendor_textures/` | Keep the texture directories alongside the USD when present. |
+The builder preserves existing scenes. To rebuild the same configuration, choose another `--output` directory.
 
 ### Survivor placement
 
-The builder searches affected, occupied sites for positions that fit the damaged geometry and offer an observation point. A survivor may be partially occluded. The actual count can be lower than requested if the search exhausts suitable locations. Compare `requested`, `count` and `shortfall` in `.survivors.json`. These counts define a search task and do not estimate real casualties.
-
-To change only the survivor layout, set a new `survivor_seed` and build into a separate directory. For a fixed benchmark environment with verified placement candidates, use [survivor resampling](survivors.md) instead.
+The builder places people at affected, occupied sites and checks each pose for clearance and visibility. The `.survivors.json` file records the target (`requested`), the number placed (`count`) and any `shortfall`. To change just the placements, edit `survivor_seed` and rebuild. For a fixed benchmark scene, use [survivor resampling](survivors.md).
 
 ## Fly in your scene
 
-Install the [benchmark runtime](installation.md) before flying. Use the `.usdc` path printed by the builder. The example below assumes one scene in `results/custom/`.
+With the [runtime installed](installation.md), register the exported `.usdc` under a unique name. The example assumes there is one scene in `results/custom/`. If there are several, replace the wildcard with the path printed by the builder.
 
 ```bash
 ./dw dataset register --name suburban-fire --stage results/custom/*/*.usdc
-./dw run --scene custom/suburban-fire --robots 4 --baseline frontier --dry-run
 ./dw run --scene custom/suburban-fire --robots 4 --baseline frontier
 ```
 
-Registration copies the exported stage and its supporting data into `dataset.root/scenes/custom/suburban-fire/`. Keep the source files together during registration. Choose a unique name of 1–64 letters, digits, underscores or hyphens starting with a letter or digit. Registration checks the stage, plan and survivor records against the survey. If you change the source geometry, rebuild the export and survey together. The builder copies referenced images from optional packs under `data/assets/vendor/` into `vendor_textures/` for the USD. The editable Blender file still needs the source library. Choose `"appearance": "original"` to use only the base materials.
+Registration verifies the stage against its accompanying files and copies the runtime files to `dataset.root/scenes/custom/suburban-fire/`. The name can contain 1–64 letters, digits, underscores or hyphens and must start with a letter or digit.
 
-The survey samples clear, level pavement for up to 16 starts at least five meters apart. Check the `spawn_points` array in `.spawns.json` before choosing the fleet size. Reduce `--robots` or choose a larger scene if there are too few. Review the assignment preview and takeoff clearance before flight. A custom build has one survivor layout and uses its full footprint by default. Use a [custom search polygon](configuration.md#search-boundaries) to narrow that area. Scoring requires at least one placed survivor.
+Each drone needs one takeoff position. The `spawn_points` array in `.spawns.json` lists up to 16 available positions. Custom scenes use survivor variant 1 and cover the full footprint by default.
 
 ## Native Blender
 
-With Blender 4.5 LTS and Python 3.11 or later installed, run the same build directly on the host.
+If you have Blender 4.5 LTS and Python 3.11 or later installed locally, use `--native` to run the builder without Docker.
 
 ```bash
-./dw scene build --native --blender "$(command -v blender)" \
-  --config configs/scene.json --assets data/assets --output results/native
+./dw scene build --native
 ```
 
-If Blender is outside your shell's search path, supply its absolute executable path to `--blender`.
+If Blender is outside your shell’s search path, pass its executable directly. The `--blender` option selects native mode automatically.
+
+```bash
+./dw scene build --blender /opt/blender/blender --output results/native
+```

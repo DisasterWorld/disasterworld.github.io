@@ -263,7 +263,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../custom-baselines/">Add a baseline</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../modules/">AirStack integration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../vlm-api/">Configure the vision-language model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../inference/">Inference servers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 </ul>
 
@@ -309,12 +309,17 @@
         <article role="main" id="furo-main-content">
           <section id="scene-bundles">
 <h1>Scene bundles<a class="headerlink" href="#scene-bundles" title="Link to this heading">¶</a></h1>
-<p>The benchmark pairs each damaged environment with five survivor layouts. The four disaster types, two localities and three damage levels give 24 environments and <strong>120 search tasks</strong>. Each benchmark environment covers 1 km × 1 km.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">--scene</span> <span class="pre">DISASTER/LOCALITY/level_N</span></code> to select a map and <code class="docutils literal notranslate"><span class="pre">--survivor-variant</span></code> to choose where the survivors appear. For example, this launches four drones in an urban area after a major earthquake, using the second survivor layout.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>run<span class="w"> </span>--scene<span class="w"> </span>earthquake/urban/level_3<span class="w"> </span>--survivor-variant<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--robots<span class="w"> </span><span class="m">4</span><span class="w"> </span>--baseline<span class="w"> </span>frontier
+</pre></div>
+</div>
+<p>Each of the 24 maps covers 1 km × 1 km and comes with five survivor layouts, for a total of 120 tasks.</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Selector</p></th>
-<th class="head"><p>Values</p></th>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Options</p></th>
 </tr>
 </thead>
 <tbody>
@@ -327,31 +332,26 @@
 <tr class="row-even"><td><p>Damage level</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">level_1</span></code> (light), <code class="docutils literal notranslate"><span class="pre">level_2</span></code> (moderate), <code class="docutils literal notranslate"><span class="pre">level_3</span></code> (major)</p></td>
 </tr>
-<tr class="row-odd"><td><p>Survivor variant</p></td>
+<tr class="row-odd"><td><p>Survivor layout</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> through <code class="docutils literal notranslate"><span class="pre">5</span></code></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>For example, this command selects a major urban earthquake and the second survivor layout.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>run<span class="w"> </span>--scene<span class="w"> </span>earthquake/urban/level_3<span class="w"> </span>--survivor-variant<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--robots<span class="w"> </span><span class="m">4</span><span class="w"> </span>--baseline<span class="w"> </span>frontier
-</pre></div>
-</div>
-<p><a class="reference internal" href="../scene-builder/"><span class="std std-doc">Custom environments</span></a> use the separate <code class="docutils literal notranslate"><span class="pre">custom/NAME</span></code> namespace. Keep their results separate from benchmark comparisons.</p>
+<p>If you <a class="reference internal" href="../scene-builder/#fly-in-your-scene"><span class="std std-ref">registered a scene</span></a> as <code class="docutils literal notranslate"><span class="pre">suburban-fire</span></code>, load it with <code class="docutils literal notranslate"><span class="pre">--scene</span> <span class="pre">custom/suburban-fire</span></code>.</p>
 <section id="install-a-bundle">
 <h2>Install a bundle<a class="headerlink" href="#install-a-bundle" title="Link to this heading">¶</a></h2>
-<p>Unpack the scene bundle so that <code class="docutils literal notranslate"><span class="pre">scenes/</span></code> sits directly under <code class="docutils literal notranslate"><span class="pre">dataset.root</span></code>. The default is <code class="docutils literal notranslate"><span class="pre">data/disasterworld/</span></code> in the repository. Preserve relative paths when moving a bundle. The benchmark uses local USD references and does not need a Nucleus server.</p>
-<p>For a hosted archive, set <code class="docutils literal notranslate"><span class="pre">DW_DATASET_URL</span></code> to the archive’s HTTPS URL and <code class="docutils literal notranslate"><span class="pre">DW_DATASET_SHA256</span></code> to its 64-character lowercase SHA-256 checksum. Supply both to the downloader.</p>
+<p>Unpack the archive into <code class="docutils literal notranslate"><span class="pre">data/disasterworld/</span></code>. The first suburban fire scene’s manifest will be at <code class="docutils literal notranslate"><span class="pre">data/disasterworld/scenes/fire/suburban/level_1/manifest.json</span></code>. If you unpack it elsewhere, set <code class="docutils literal notranslate"><span class="pre">dataset.root</span></code> in your <a class="reference internal" href="../configuration/#save-a-mission-configuration"><span class="std std-ref">mission file</span></a> to the directory that contains <code class="docutils literal notranslate"><span class="pre">scenes/</span></code>.</p>
+<p>To download and unpack a hosted bundle, set <code class="docutils literal notranslate"><span class="pre">DW_DATASET_URL</span></code> to the archive’s HTTPS address and <code class="docutils literal notranslate"><span class="pre">DW_DATASET_SHA256</span></code> to its 64-character lowercase SHA-256 checksum. Run the downloader from the repository root.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>dataset<span class="w"> </span>download<span class="w"> </span>--url<span class="w"> </span><span class="s2">"</span><span class="nv">$DW_DATASET_URL</span><span class="s2">"</span><span class="w"> </span>--sha256<span class="w"> </span><span class="s2">"</span><span class="nv">$DW_DATASET_SHA256</span><span class="s2">"</span>
 </pre></div>
 </div>
-<p>Alternatively set <code class="docutils literal notranslate"><span class="pre">dataset.download_url</span></code> and <code class="docutils literal notranslate"><span class="pre">dataset.sha256</span></code> in your mission YAML, then use <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">dataset</span> <span class="pre">download</span> <span class="pre">--config</span> <span class="pre">configs/default.yaml</span></code> for the default file. Setup also downloads the archive when those fields are configured.</p>
-<p>The downloader verifies the digest before extraction and refuses to replace a nonempty dataset directory. Rerun the same command to resume an interrupted transfer. Install the benchmark archive before registering custom scenes in the same root, or use separate roots.</p>
+<p>You can also set <code class="docutils literal notranslate"><span class="pre">dataset.download_url</span></code> and <code class="docutils literal notranslate"><span class="pre">dataset.sha256</span></code> in <code class="docutils literal notranslate"><span class="pre">configs/default.yaml</span></code>. Both <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">setup</span></code> and <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">dataset</span> <span class="pre">download</span></code> read those settings.</p>
+<p>The downloader checks the archive before extracting it. If the transfer stops, rerun the command to resume it. If the destination already contains other scenes, choose an empty directory for <code class="docutils literal notranslate"><span class="pre">dataset.root</span></code>.</p>
 </section>
 <section id="bundle-format">
 <h2>Bundle format<a class="headerlink" href="#bundle-format" title="Link to this heading">¶</a></h2>
-<p>The archive must contain <code class="docutils literal notranslate"><span class="pre">scenes/</span></code> at its root. Include regular files and directories only. Each benchmark environment has one manifest at <code class="docutils literal notranslate"><span class="pre">scenes/DISASTER/LOCALITY/level_N/manifest.json</span></code>. The following abbreviated example shows a single variant.</p>
+<p>The downloader accepts tar archives with a top-level <code class="docutils literal notranslate"><span class="pre">scenes/</span></code> directory and regular files and directories only. Each map has a <code class="docutils literal notranslate"><span class="pre">scenes/DISASTER/LOCALITY/level_N/manifest.json</span></code> file. Here’s an example with one survivor layout.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"units"</span><span class="p">:</span><span class="w"> </span><span class="s2">"meters"</span><span class="p">,</span>
@@ -361,22 +361,42 @@
 <span class="w">  </span><span class="nt">"spawn_points"</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],[</span><span class="mi">3</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],[</span><span class="mi">6</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],[</span><span class="mi">9</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]],</span>
 <span class="w">  </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"1"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"stage_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"variants/1/scene.usda"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"ground_truth_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"variants/1/ground_truth.json"</span>
+<span class="w">      </span><span class="nt">"stage_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v1.usda"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"ground_truth_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v1.json"</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"geometry_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"geometry/scene.usda"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"placement_candidates_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"placement_candidates.json"</span>
+<span class="w">  </span><span class="nt">"geometry_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"geometry.usdc"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"placement_candidates_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"candidates.json"</span>
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>Paths in this manifest are relative to the directory containing it. Each variant pairs an OpenUSD stage with its own ground truth. The optional <code class="docutils literal notranslate"><span class="pre">geometry_file</span></code> and <code class="docutils literal notranslate"><span class="pre">placement_candidates_file</span></code> support <a class="reference internal" href="../survivors/"><span class="std std-doc">survivor resampling</span></a>.</p>
-<ul class="simple">
-<li><p><strong>Geometry.</strong> Use meters, Z-up, a <code class="docutils literal notranslate"><span class="pre">/World</span></code> root and portable references. Include every referenced layer and texture. Test the stage in Isaac Sim after moving it to its destination.</p></li>
-<li><p><strong>Search areas.</strong> Supply convex XY polygons in world coordinates. The selected search region must fit inside <code class="docutils literal notranslate"><span class="pre">whole_map</span></code>.</p></li>
-<li><p><strong>Spawns.</strong> Supply ordered world XYZ positions. Check ground height, aircraft clearance and takeoff paths. The runtime checks finite coordinates, map containment and at least one meter of horizontal separation. These checks alone cannot establish collision safety.</p></li>
-<li><p><strong>Ground truth.</strong> Set <code class="docutils literal notranslate"><span class="pre">world_frame</span></code> to <code class="docutils literal notranslate"><span class="pre">world</span></code> and include a <code class="docutils literal notranslate"><span class="pre">survivors</span></code> array. Each entry needs a unique <code class="docutils literal notranslate"><span class="pre">id</span></code> and an XYZ <code class="docutils literal notranslate"><span class="pre">position</span></code>. Keep this file out of policy inputs. See <a class="reference internal" href="../evaluation/"><span class="std std-doc">evaluation</span></a> for reference routes.</p></li>
-</ul>
+<p>File paths are relative to the manifest. The USD stage loads its layers and textures from the local bundle, so you can run it without a Nucleus server.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>What it contains</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">whole_map</span></code>, <code class="docutils literal notranslate"><span class="pre">affected_area</span></code></p></td>
+<td><p>Convex polygons in world XY coordinates, in meters. The search area must fit inside <code class="docutils literal notranslate"><span class="pre">whole_map</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">spawn_points</span></code></p></td>
+<td><p>World XYZ positions in drone order. The launcher checks that starts are inside the map and at least one meter apart horizontally. It doesn’t check for obstacles above them.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stage_file</span></code></p></td>
+<td><p>The OpenUSD scene for this layout, in meters with Z up and <code class="docutils literal notranslate"><span class="pre">/World</span></code> as its root.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ground_truth_file</span></code></p></td>
+<td><p>The <a class="reference internal" href="../evaluation/"><span class="std std-doc">evaluator</span></a> reads <code class="docutils literal notranslate"><span class="pre">world_frame:</span> <span class="pre">world</span></code> and a <code class="docutils literal notranslate"><span class="pre">survivors</span></code> array with a unique <code class="docutils literal notranslate"><span class="pre">id</span></code> and an XYZ <code class="docutils literal notranslate"><span class="pre">position</span></code> for each person.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geometry_file</span></code>, <code class="docutils literal notranslate"><span class="pre">placement_candidates_file</span></code></p></td>
+<td><p>Optional scene geometry without people and a list of possible placements for <a class="reference internal" href="../survivors/"><span class="std std-doc">resampling survivors</span></a>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </section>
 </section>
 

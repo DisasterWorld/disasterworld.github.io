@@ -1,54 +1,64 @@
 # Installation
 
-The `dw` launcher manages the AirStack runtime and the Blender builder independently. Use the combined setup to generate scenes and fly missions on the same machine.
+Install the AirStack runtime to fly missions, the Blender scene builder to create environments, or both. You can preview a scene layout with Python alone.
 
 ## Prerequisites
 
-- **Both workflows** use Git and Python 3.10 or later with `venv` or `uv`. The launcher creates a virtual environment on first use.
-- **Benchmark** runs on Linux x86-64 with Docker Engine, Docker Compose 2.30 or later, a compatible NVIDIA GPU and driver, and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). Check [Isaac Sim hardware requirements](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html), `nvidia-smi` and Docker GPU access before installation.
-- **Scene builder** uses Docker with Blender in a separate image. A [native installation](scene-builder.md#native-blender) can use Blender 4.5 LTS and Python 3.11 or later. Creating a scene does not require Isaac Sim, ROS or a running mission.
+Install Git and Python 3.10 or later with `venv` or `uv`. The first time you run `./dw`, it creates a virtual environment in `.venv/` and installs the Python dependencies.
 
-Allow space for container images, downloaded models, the data you use and the generated scenes. The first build needs internet access. A single GPU can run both simulation and inference if it has enough memory for the chosen policy and fleet.
+| Task | Additional requirements |
+| --- | --- |
+| Fly in Isaac Sim | Linux x86-64, Docker Engine, Docker Compose 2.30 or later, an [NVIDIA GPU and driver supported by Isaac Sim](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html) and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) |
+| Build a scene in Docker | Docker Engine. The image includes Blender. |
+| Build a scene with [native Blender](scene-builder.md#native-blender) | Blender 4.5 LTS and Python 3.11 or later |
 
-## Install both workflows
+## Install both tools
 
 ```bash
 git clone https://github.com/DisasterWorld/DisasterWorld.git disasterworld && cd disasterworld && ./dw setup --with-builder
 ```
 
-Setup checks the host, installs the versions listed in `configs/release.lock.yaml` under `.runtime/`, registers the AirStack modules and builds the simulation images and ROS 2 Jazzy workspace. The `--with-builder` flag also builds the Blender image. No manual edits to AirStack are required.
+Setup downloads the versions in [`configs/release.lock.yaml`](https://github.com/DisasterWorld/DisasterWorld/blob/main/configs/release.lock.yaml) into `.runtime/`, registers the [AirStack modules](modules.md) and builds the simulation images and ROS 2 Jazzy workspace. The `--with-builder` flag also builds the Blender image.
 
-You can skip optional AirLab sign-in at the prompt or pass `--public-only`. Keep the managed checkouts clean so setup can select the pinned revisions.
+At the optional AirLab sign-in prompt, press Enter to skip it. To skip the prompt entirely, add `--public-only` to the setup command.
 
-## Install one workflow
+## Install one tool
 
-From the root of a DisasterWorld checkout, use either command independently.
+Clone the repository and open its directory.
 
-| Command | Installs |
-| --- | --- |
-| `./dw setup` | AirStack, Isaac Sim integration, MIGHTY and search policies |
-| `./dw scene image` | Blender and its scene generation dependencies |
+```bash
+git clone https://github.com/DisasterWorld/DisasterWorld.git disasterworld
+cd disasterworld
+```
 
-To inspect module registration before building the runtime, run `./dw setup --skip-build`, then `./dw build` when ready. The builder also creates its image automatically on the first full build.
+- **AirStack runtime** — Run `./dw setup`. To register the modules now and build the images later, run `./dw setup --skip-build` followed by `./dw build` when you’re ready.
+- **Scene builder** — Run `./dw scene image` to build the Docker image now, or let `./dw scene build` create it on first use.
 
 ## Add your data
 
-**For benchmark runs**, install the [scene bundle](dataset.md) under `data/disasterworld/`. For example, the first suburban fire scene should have a manifest at `data/disasterworld/scenes/fire/suburban/level_1/manifest.json`. If you have a bundle URL and checksum, the [download command](dataset.md#install-a-bundle) handles verification and extraction.
+| Task | What to unpack | Default location |
+| --- | --- | --- |
+| Run a benchmark | [Scene bundle](dataset.md#install-a-bundle) | `data/disasterworld/scenes/` holds the maps. |
+| Build a new scene | [Asset library](scene-builder.md#asset-library) | `data/assets/` holds the building and survivor assets. |
 
-**For new scenes**, unpack the [asset library](scene-builder.md#asset-library) into `data/assets/`. The library contains reusable components. You can build a custom environment without installing the benchmark scene bundle.
+You can [register your own scene](scene-builder.md#fly-in-your-scene) and fly in it without downloading the benchmark maps.
 
 ## Check your installation
 
-With the corresponding data installed, try one of these checks from the repository root.
+Run the examples from the repository root after installing the data for that task.
+
+### Preview a mission
 
 ```bash
 ./dw run --scene fire/suburban/level_1 --robots 4 --baseline frontier --dry-run
 ```
 
-This validates the [mission configuration](configuration.md) and writes a launch plan and assignment preview without starting containers.
+The launcher checks the scene and container configuration, then prints the path to `assignments.svg`. Open it to see the four starting positions and search areas. Remove `--dry-run` to [launch the mission](configuration.md).
+
+### Preview a scene
 
 ```bash
 ./dw scene build --plan-only --output results/preview
 ```
 
-This writes a [scene plan](scene-builder.md) without starting Blender. A successful plan verifies the layout inputs. Assembly also requires the Blender packs and any survivor assets used by the scene.
+Open the `.plan.json` file in `results/preview/` to see the layout. This step uses the planning data from the asset library. The [full build](scene-builder.md#preview-and-export) loads the Blender files as well.
