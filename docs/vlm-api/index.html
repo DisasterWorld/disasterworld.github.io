@@ -10,16 +10,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Troubleshooting" href="../troubleshooting/"><link rel="prev" title="DisasterWorld integration" href="../modules/">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Troubleshooting" href="../troubleshooting/"><link rel="prev" title="AirStack integration" href="../modules/">
         <link rel="canonical" href="https://disasterworld.github.io/docs/vlm-api/">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>Use a VLM API - DisasterWorld Documentation</title>
+        <title>Configure the vision-language model - DisasterWorld Documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=deb3bdc3" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=b8106e3a" />
+    <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=25144df3" />
     
     
 
@@ -236,7 +236,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../">
   <span class="sidebar-brand-text">DisasterWorld</span>
-  <span class="sidebar-docs-label">Documentation</span>
+  <span class="sidebar-docs-label">Documentation · v1.5</span>
 </a>
 <a class="sidebar-project-link" href="/">&larr; Project page</a><form class="sidebar-search-container" method="get" action="../search/" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -247,19 +247,23 @@
   <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation/">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../configuration/">Configure and run</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Benchmark</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../dataset/">Dataset bundles</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../survivors/">Generate additional search tasks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../configuration/">Run a benchmark</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dataset/">Scene bundles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../evaluation/">Evaluate saved episodes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Scene generation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../scene-builder/">Build a scene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../survivors/">Resample survivors</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Integration and reference</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../custom-baselines/">Add a baseline</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../modules/">DisasterWorld integration</a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Use a VLM API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/">AirStack integration</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Configure the vision-language model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 </ul>
 
@@ -303,32 +307,36 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="use-a-vlm-api">
-<h1>Use a VLM API<a class="headerlink" href="#use-a-vlm-api" title="Link to this heading">¶</a></h1>
-<p>YOLO/SAM and BLIP run locally. For CoNavGPT, choose either the bundled local VLM or an existing OpenAI-compatible vision Chat Completions API.</p>
-<section id="local-vlm">
-<h2>Local VLM<a class="headerlink" href="#local-vlm" title="Link to this heading">¶</a></h2>
-<p>Leave <code class="docutils literal notranslate"><span class="pre">inference.vlm_url</span></code> as <code class="docutils literal notranslate"><span class="pre">null</span></code>, <code class="docutils literal notranslate"><span class="pre">none</span></code>, or blank. DisasterWorld starts the release-locked <code class="docutils literal notranslate"><span class="pre">Qwen/Qwen2.5-VL-3B-Instruct</span></code> model on <code class="docutils literal notranslate"><span class="pre">inference.gpu</span></code>. No API key is needed.</p>
+          <section id="configure-the-vision-language-model">
+<h1>Configure the vision-language model<a class="headerlink" href="#configure-the-vision-language-model" title="Link to this heading">¶</a></h1>
+<p>CoNavGPT uses a local vision-language model (VLM) by default. You can connect it to an existing vision API while keeping the detector on the local machine.</p>
+<section id="local-inference">
+<h2>Local inference<a class="headerlink" href="#local-inference" title="Link to this heading">¶</a></h2>
+<p>Leave <code class="docutils literal notranslate"><span class="pre">inference.vlm_url</span></code> set to <code class="docutils literal notranslate"><span class="pre">null</span></code>. DisasterWorld starts the pinned <code class="docutils literal notranslate"><span class="pre">Qwen/Qwen2.5-VL-3B-Instruct</span></code> model on <code class="docutils literal notranslate"><span class="pre">inference.gpu</span></code>. The local service needs no API key.</p>
 </section>
-<section id="existing-vlm-api">
-<h2>Existing VLM API<a class="headerlink" href="#existing-vlm-api" title="Link to this heading">¶</a></h2>
-<p>Create an override such as <code class="docutils literal notranslate"><span class="pre">configs/my-vlm.yaml</span></code> in the DisasterWorld code checkout:</p>
+<section id="use-an-existing-endpoint">
+<h2>Use an existing endpoint<a class="headerlink" href="#use-an-existing-endpoint" title="Link to this heading">¶</a></h2>
+<p>Create <code class="docutils literal notranslate"><span class="pre">configs/my-vlm.yaml</span></code> in the DisasterWorld checkout. Replace the example URL and model name with the ones provided by your service.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">inference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">vlm_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://provider.example/v1</span>
 <span class="w">  </span><span class="nt">vlm_model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provider/vision-model</span>
 <span class="w">  </span><span class="nt">vlm_api_key_env</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DW_VLM_API_KEY</span>
 </pre></div>
 </div>
-<p>Replace the example URL and model name with those supplied by your API provider. <code class="docutils literal notranslate"><span class="pre">vlm_url</span></code> is the API base address; the client appends <code class="docutils literal notranslate"><span class="pre">/chat/completions</span></code>. Its path depends on the provider and often ends in <code class="docutils literal notranslate"><span class="pre">/v1</span></code>.</p>
-<p>Export your key and run from the code checkout:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">DW_VLM_API_KEY</span><span class="o">=</span><span class="s2">"YOUR_API_KEY"</span>
+<p>Supply the API <strong>base address</strong>. The client appends <code class="docutils literal notranslate"><span class="pre">/chat/completions</span></code>. A remote service receives the images and prompts submitted by the planner. Use the local model for experiments that must keep observations on the host.</p>
+<p>For an authenticated service, read the key into the environment without writing it into the configuration or shell history. In Bash, run the following from the repository root.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">read</span><span class="w"> </span>-rs<span class="w"> </span>-p<span class="w"> </span><span class="s1">'VLM API key '</span><span class="w"> </span>DW_VLM_API_KEY
+<span class="nb">export</span><span class="w"> </span>DW_VLM_API_KEY
 ./dw<span class="w"> </span>run<span class="w"> </span>--config<span class="w"> </span>configs/my-vlm.yaml<span class="w"> </span>--robots<span class="w"> </span><span class="m">4</span><span class="w"> </span>--baseline<span class="w"> </span>conavgpt
+<span class="nb">unset</span><span class="w"> </span>DW_VLM_API_KEY
 </pre></div>
 </div>
-<p>Setting <code class="docutils literal notranslate"><span class="pre">vlm_url</span></code> skips the local VLM service. YOLO/SAM remains local. You can name another key environment variable with <code class="docutils literal notranslate"><span class="pre">vlm_api_key_env</span></code>; credentials are passed to the container and are excluded from saved mission configuration. An unauthenticated compatible server can be used without exporting a key.</p>
-<p>The model must accept <code class="docutils literal notranslate"><span class="pre">image_url</span></code> content parts, including base64 image data, and JSON-object responses through <code class="docutils literal notranslate"><span class="pre">response_format:</span> <span class="pre">{&quot;type&quot;:</span> <span class="pre">&quot;json_object&quot;}</span></code>. CoNavGPT sends the model name you configure; it is not restricted to the bundled Qwen model. The client accepts provider model aliases and APIs without a <code class="docutils literal notranslate"><span class="pre">/models</span></code> catalog.</p>
-<p>The API URL must be reachable from robot containers. For a server on your own machine, use a reachable host address; <code class="docutils literal notranslate"><span class="pre">localhost</span></code> inside a container refers to that container.</p>
-<p>The saved configuration records your endpoint and model name. Report the VLM model used when comparing baseline results.</p>
+<p>For an unauthenticated service, run just the <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">run</span></code> command. You can change the key’s environment variable name with <code class="docutils literal notranslate"><span class="pre">vlm_api_key_env</span></code>. The run configuration records the endpoint and model name. Include those details when comparing results.</p>
+</section>
+<section id="endpoint-requirements">
+<h2>Endpoint requirements<a class="headerlink" href="#endpoint-requirements" title="Link to this heading">¶</a></h2>
+<p>The endpoint must support the OpenAI-compatible Chat Completions request format, <code class="docutils literal notranslate"><span class="pre">image_url</span></code> content with base64 images and JSON-object responses through <code class="docutils literal notranslate"><span class="pre">response_format:</span> <span class="pre">{&quot;type&quot;:</span> <span class="pre">&quot;json_object&quot;}</span></code>. The client accepts model aliases and does not require a <code class="docutils literal notranslate"><span class="pre">/models</span></code> catalog.</p>
+<p>Use an address reachable from the robot containers. For a VLM on the host, the container’s loopback address points to the wrong machine. See <a class="reference internal" href="../troubleshooting/#mission-execution"><span class="std std-ref">troubleshooting</span></a>.</p>
 </section>
 </section>
 
@@ -353,7 +361,7 @@
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">DisasterWorld integration</div>
+                <div class="title">AirStack integration</div>
                 
               </div>
             </a>
@@ -384,9 +392,10 @@
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Use a VLM API</a><ul>
-<li><a class="reference internal" href="#local-vlm">Local VLM</a></li>
-<li><a class="reference internal" href="#existing-vlm-api">Existing VLM API</a></li>
+<li><a class="reference internal" href="#">Configure the vision-language model</a><ul>
+<li><a class="reference internal" href="#local-inference">Local inference</a></li>
+<li><a class="reference internal" href="#use-an-existing-endpoint">Use an existing endpoint</a></li>
+<li><a class="reference internal" href="#endpoint-requirements">Endpoint requirements</a></li>
 </ul>
 </li>
 </ul>

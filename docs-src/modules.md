@@ -1,19 +1,33 @@
-# DisasterWorld integration
+# AirStack integration
 
-The release lock pins a tested integration target, rather than assuming every AirStack version is interchangeable. Setup clones upstream AirStack, registers local module paths in `modules.repos`, and invokes its module CLI. Generated overlays mount ROS packages and simulator launch scripts without modifying upstream task messages.
+[Setup](installation.md) installs the AirStack and Pegasus revisions in [the release lock](https://github.com/DisasterWorld/DisasterWorld/blob/main/configs/release.lock.yaml). It registers modules in `modules.repos` and uses the AirStack module CLI to generate the ROS 2 and simulator overlays. The Blender builder runs separately and hands off a static scene through the [dataset manifest](dataset.md#bundle-format).
 
-| Component | DisasterWorld responsibility |
+## Components
+
+| Component | Responsibility |
 | --- | --- |
-| `asm_disasterworld_sim` | Load a downloaded frozen USD scene and configured aircraft spawns |
-| `asm_disasterworld_ros` | Search policies, the `SurvivorSearch` action, reports, mission coordination |
-| `asm_mighty` | Pinned upstream motion planner; fixed speed configured in YAML |
-| `asm_offboard` | Local detector, BLIP and optional local VLM services |
-| `asm_rayfronts` | RayFronts container and camera-pose connection used by RAVEN |
+| `asm_disasterworld_sim` | Load the local USD stage and aircraft in Isaac Sim, configure sensors and attach runtime fire effects. |
+| `asm_disasterworld_ros` | Run search policies, coordinate the `SurvivorSearch` action and record reports and trajectories. |
+| `asm_mighty` | Plan and follow motion goals within the configured navigation limits. |
+| `asm_offboard` | Serve the local detector, BLIP and the optional local VLM. |
+| `asm_rayfronts` | Supply the semantic mapping service for RAVEN. |
 
-The CoNavGPT and RAVEN baselines adapt their original implementations for AirStack: [Co-NavGPT2](https://github.com/ybgdgh/Co-NavGPT2) and [RAVEN](https://github.com/castacks/RAVEN). Source attribution and adaptation details are recorded in the ROS packages and the repository's [NOTICE](https://github.com/DisasterWorld/DisasterWorld/blob/main/NOTICE.md).
+The CoNavGPT and RAVEN policies adapt [Co-NavGPT2](https://github.com/ybgdgh/Co-NavGPT2) and [RAVEN](https://github.com/castacks/RAVEN). See the [source notices](https://github.com/DisasterWorld/DisasterWorld/blob/main/NOTICE.md) for attribution and the [RayFronts repository](https://github.com/RayFronts/RayFronts) for mapper details.
 
-The simulator uses upstream Pegasus. Research camera render gates, tick skipping and time slicing are excluded. `SurvivorSearch` is a benchmark-owned action; `NavigateTask` and `SemanticSearchTask` are not extended. Policies publish nonempty `/robot_N/global_plan` paths to the upstream MIGHTY follower after takeoff.
+## Aircraft and observations
 
-The runtime gives each aircraft a ROS domain and bridges named observation/plan topics for cooperative policies. All containers use the benchmark's isolated Compose project/network. Private survivor annotations are available only to simulation/evaluation.
+Each simulated aircraft uses PX4, MAVROS, ROS 2, MIGHTY and LiDAR mapping. A single 480 × 300 RGB camera provides color, metric planar depth and camera calibration. The Ouster LiDAR supplies range data independently of the camera.
 
-For detailed RayFronts documentation, see the [original RayFronts repository](https://github.com/RayFronts/RayFronts). AirStack module conventions are documented in the [AirStack documentation](https://docs.theairlab.org/develop/docs/). These integrations can move into upstream AirStack independently of DisasterWorld. Compatibility with later revisions requires explicit adapter testing and updating the lock.
+AirStack retains the `sensors/front_stereo` topic namespace for compatibility. The standard policies use the left camera topics. RAVEN uses the right camera topics for RayFronts. Each aircraft publishes one camera view. Sensor delivery in wall time depends on simulator speed and system load.
+
+## Task interface
+
+Each drone has its own ROS domain. The runtime bridges selected observation and planning topics into the team domain for cooperative policies. The controller waits for odometry, arms each drone, takes off and starts the search on a common simulation clock.
+
+Policies receive public boundaries, spawn coordinates and observations. They publish paths on `/robot_N/global_plan` and detections on `/robot_N/disasterworld/reports`. The dataset and evaluator annotations stay outside the policy containers. The [baseline guide](custom-baselines.md) describes how to add a policy.
+
+## Development checkouts
+
+Use `./dw setup --airstack-dir /path/to/AirStack` to select an existing clean checkout at the pinned revision. To develop local modules, use `--module-dir` with the parent directory of the module folders. Setup checks for `module.yaml` and records local checkouts in the version information.
+
+For upstream packaging and module conventions, see the [AirStack documentation](https://docs.theairlab.org/).

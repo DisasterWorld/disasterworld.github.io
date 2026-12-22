@@ -1,41 +1,63 @@
-# Dataset bundles
+# Scene bundles
 
-The runtime loads local frozen USD scenes and requires no lab Nucleus access. Archives must contain `scenes/` at their root and regular files/directories only; external archive links and path traversal are rejected.
+The benchmark pairs each damaged environment with five survivor layouts. The four disaster types, two localities and three damage levels give 24 environments and **120 search tasks**. Each benchmark environment covers 1 km × 1 km.
 
-% Maintainer TODO — publish the bundle:
-% Fill in the public archive URL and SHA-256 in the default configuration after validating and publishing the bundle.
+| Selector | Values |
+| --- | --- |
+| Disaster | `earthquake`, `fire`, `hurricane`, `tornado` |
+| Locality | `urban`, `suburban` |
+| Damage level | `level_1` (light), `level_2` (moderate), `level_3` (major) |
+| Survivor variant | `1` through `5` |
 
-```{admonition} Coming soon
-:class: coming-soon
+For example, this command selects a major urban earthquake and the second survivor layout.
 
-The scene bundle is not published yet; it will be linked here when the dataset is released.
+```bash
+./dw run --scene earthquake/urban/level_3 --survivor-variant 2 \
+  --robots 4 --baseline frontier
 ```
 
-Each scene has a manifest at `scenes/DISASTER/LOCALITY/level_N/manifest.json`:
+[Custom environments](scene-builder.md) use the separate `custom/NAME` namespace. Keep their results separate from benchmark comparisons.
+
+## Install a bundle
+
+Unpack the scene bundle so that `scenes/` sits directly under `dataset.root`. The default is `data/disasterworld/` in the repository. Preserve relative paths when moving a bundle. The benchmark uses local USD references and does not need a Nucleus server.
+
+For a hosted archive, set `DW_DATASET_URL` to the archive's HTTPS URL and `DW_DATASET_SHA256` to its 64-character lowercase SHA-256 checksum. Supply both to the downloader.
+
+```bash
+./dw dataset download --url "$DW_DATASET_URL" --sha256 "$DW_DATASET_SHA256"
+```
+
+Alternatively set `dataset.download_url` and `dataset.sha256` in your mission YAML, then use `./dw dataset download --config configs/default.yaml` for the default file. Setup also downloads the archive when those fields are configured.
+
+The downloader verifies the digest before extraction and refuses to replace a nonempty dataset directory. Rerun the same command to resume an interrupted transfer. Install the benchmark archive before registering custom scenes in the same root, or use separate roots.
+
+## Bundle format
+
+The archive must contain `scenes/` at its root. Include regular files and directories only. Each benchmark environment has one manifest at `scenes/DISASTER/LOCALITY/level_N/manifest.json`. The following abbreviated example shows a single variant.
 
 ```json
 {
   "schema_version": 1,
   "units": "meters",
   "world_frame": "world",
-  "whole_map": [[-100,-100],[100,-100],[100,100],[-100,100]],
+  "whole_map": [[-500,-500],[500,-500],[500,500],[-500,500]],
   "affected_area": [[-80,-60],[80,-60],[80,60],[-80,60]],
   "spawn_points": [[0,0,1],[3,0,1],[6,0,1],[9,0,1]],
   "variants": {
-    "1": {"stage_file": "variants/1/scene.usda", "ground_truth_file": "variants/1/ground_truth.json"}
+    "1": {
+      "stage_file": "variants/1/scene.usda",
+      "ground_truth_file": "variants/1/ground_truth.json"
+    }
   },
   "geometry_file": "geometry/scene.usda",
   "placement_candidates_file": "placement_candidates.json"
 }
 ```
 
-The example describes the format, not a published benchmark task. Provide entries for all available published variants. Spawn points must be verified free-space positions for the chosen aircraft; the runtime checks numeric validity, map containment and separation, but does not certify collision safety.
+Paths in this manifest are relative to the directory containing it. Each variant pairs an OpenUSD stage with its own ground truth. The optional `geometry_file` and `placement_candidates_file` support [survivor resampling](survivors.md).
 
-USD layers must use meters, Z-up, a `/World` root and portable local references. Include every referenced asset, texture and dependency. Do not ship `omniverse://` references into the lab server. The publisher validates USD dependencies and physical properties in Isaac Sim before release. Downloads verify the archive checksum, and each run checks its selected scene manifest and required paths automatically.
-
-Ground truth contains `world_frame: "world"` and a `survivors` array of objects with unique `id` and `[x,y,z]` `position`. Ground truth is supplied to the evaluator, never mounted into policy containers. See [evaluation](evaluation.md) for optional reference route metadata.
-
-`geometry_file` must be people-free damaged geometry. It and `placement_candidates_file` are required only for [survivor-only generation](survivors.md).
-
-% Maintainer TODO — placement assets:
-% Prepare the people-free geometry, posed survivor assets and verified placement candidates from the research dataset before publishing the bundle.
+- **Geometry.** Use meters, Z-up, a `/World` root and portable references. Include every referenced layer and texture. Test the stage in Isaac Sim after moving it to its destination.
+- **Search areas.** Supply convex XY polygons in world coordinates. The selected search region must fit inside `whole_map`.
+- **Spawns.** Supply ordered world XYZ positions. Check ground height, aircraft clearance and takeoff paths. The runtime checks finite coordinates, map containment and at least one meter of horizontal separation. These checks alone cannot establish collision safety.
+- **Ground truth.** Set `world_frame` to `world` and include a `survivors` array. Each entry needs a unique `id` and an XYZ `position`. Keep this file out of policy inputs. See [evaluation](evaluation.md) for reference routes.

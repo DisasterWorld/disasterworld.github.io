@@ -1,45 +1,54 @@
 # Installation
 
-The provided containers support Linux x86_64, NVIDIA GPUs and ROS 2 Jazzy. Install Git, Python 3.10+ with `venv`, Docker Engine, Docker Compose 2.30+ and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). Verify `nvidia-smi` and Docker GPU access before setup. Isaac Sim's [requirements](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html) determine the simulator's supported hardware and driver.
+The `dw` launcher manages the AirStack runtime and the Blender builder independently. Use the combined setup to generate scenes and fly missions on the same machine.
+
+## Prerequisites
+
+- **Both workflows** use Git and Python 3.10 or later with `venv` or `uv`. The launcher creates a virtual environment on first use.
+- **Benchmark** runs on Linux x86-64 with Docker Engine, Docker Compose 2.30 or later, a compatible NVIDIA GPU and driver, and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). Check [Isaac Sim hardware requirements](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html), `nvidia-smi` and Docker GPU access before installation.
+- **Scene builder** uses Docker with Blender in a separate image. A [native installation](scene-builder.md#native-blender) can use Blender 4.5 LTS and Python 3.11 or later. Creating a scene does not require Isaac Sim, ROS or a running mission.
+
+Allow space for container images, downloaded models, the data you use and the generated scenes. The first build needs internet access. A single GPU can run both simulation and inference if it has enough memory for the chosen policy and fleet.
+
+## Install both workflows
 
 ```bash
-git clone https://github.com/DisasterWorld/DisasterWorld.git disasterworld && cd disasterworld && ./dw setup
+git clone https://github.com/DisasterWorld/DisasterWorld.git disasterworld && cd disasterworld && ./dw setup --with-builder
 ```
 
-Setup creates a small Python virtual environment, obtains pinned AirStack/MIGHTY/module checkouts in `.runtime`, registers modules using the AirStack CLI, builds isolated container images and builds the ROS overlay. Optional CMU credentials are prompted interactively, with Skip as the default. `./dw setup --public-only` skips those prompts. Credentials and caches stay in ignored local directories. Setup never resets tracked changes in an existing checkout.
+Setup checks the host, installs the versions listed in `configs/release.lock.yaml` under `.runtime/`, registers the AirStack modules and builds the simulation images and ROS 2 Jazzy workspace. The `--with-builder` flag also builds the Blender image. No manual edits to AirStack are required.
 
-% Maintainer TODO — public repository access:
-% Make the release repositories public when ready. During private preparation, setup requires GitHub access to the repositories even when AirLab credentials are skipped.
+You can skip optional AirLab sign-in at the prompt or pass `--public-only`. Keep the managed checkouts clean so setup can select the pinned revisions.
 
-```{admonition} Coming soon
-:class: coming-soon
+## Install one workflow
 
-The DisasterWorld repository is not public yet; the clone command above will work once the code is released.
-```
+From the root of a DisasterWorld checkout, use either command independently.
 
-The first build and model downloads need internet and substantial disk space; exact resource requirements depend on the selected policies and scenes. Inference and simulation may share GPU 0. Two GPUs are not a requirement, but a single GPU must fit the simulator and selected models. Smaller fleets and Frontier/Lawnmower are useful starting points.
+| Command | Installs |
+| --- | --- |
+| `./dw setup` | AirStack, Isaac Sim integration, MIGHTY and search policies |
+| `./dw scene image` | Blender and its scene generation dependencies |
 
-% Maintainer TODO — dataset download:
-% Set the archive URL and SHA-256 in the default configuration when the bundle is published.
+To inspect module registration before building the runtime, run `./dw setup --skip-build`, then `./dw build` when ready. The builder also creates its image automatically on the first full build.
 
-```{admonition} Coming soon
-:class: coming-soon
+## Add your data
 
-The scene bundle is not published yet; `./dw dataset download` will work once the dataset is released.
-```
+**For benchmark runs**, install the [scene bundle](dataset.md) under `data/disasterworld/`. For example, the first suburban fire scene should have a manifest at `data/disasterworld/scenes/fire/suburban/level_1/manifest.json`. If you have a bundle URL and checksum, the [download command](dataset.md#install-a-bundle) handles verification and extraction.
 
-Download the scenes with:
+**For new scenes**, unpack the [asset library](scene-builder.md#asset-library) into `data/assets/`. The library contains reusable components. You can build a custom environment without installing the benchmark scene bundle.
+
+## Check your installation
+
+With the corresponding data installed, try one of these checks from the repository root.
 
 ```bash
-./dw dataset download
+./dw run --scene fire/suburban/level_1 --robots 4 --baseline frontier --dry-run
 ```
 
-Alternatively unpack the released self-contained bundle into `dataset.root`. Existing nonempty dataset directories are not replaced. Setup supports `--skip-build` followed by `./dw build` for inspecting registration before an expensive build.
-
-Then run a mission; configuration validation and task preparation happen automatically:
+This validates the [mission configuration](configuration.md) and writes a launch plan and assignment preview without starting containers.
 
 ```bash
-./dw run --robots 4 --baseline frontier
+./dw scene build --plan-only --output results/preview
 ```
 
-To work on the three repositories together, use `./dw setup --module-dir .. --public-only`. This uses sibling module folders instead of downloading release revisions. The release lock records the supported AirStack and Pegasus pins; other AirStack versions are not assumed compatible.
+This writes a [scene plan](scene-builder.md) without starting Blender. A successful plan verifies the layout inputs. Assembly also requires the Blender packs and any survivor assets used by the scene.

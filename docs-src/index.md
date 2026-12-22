@@ -1,33 +1,35 @@
 # DisasterWorld
 
-DisasterWorld evaluates survivor-search systems in damaged simulated environments. The [DisasterWorld codebase](https://github.com/DisasterWorld/DisasterWorld) provides a local runtime, mission configuration, survivor-only task generation and saved-report evaluation. Isaac Sim loads downloaded scenes; AirStack supplies the provided aerial autonomy stack.
+DisasterWorld is a benchmark for survivor search in the immediate aftermath of a disaster. Run a search policy in Isaac Sim with AirStack, or use Blender to build a new environment and export it to OpenUSD.
 
-Start with [installation](installation.md), then [configure and run an episode](configuration.md). You can use the provided policies or [add your own ROS baseline](custom-baselines.md).
+```{container} workflows
+- [Run a benchmark](configuration.md)
 
-## Run an episode
+  Select a scene, survivor layout, search policy and fleet size. Inspect the search areas before launching, then score the team's reports.
 
-After setup and installing the scenes, run this from the DisasterWorld code checkout to start a four-robot Frontier mission:
+- [Build a scene](scene-builder.md)
 
-```bash
-./dw run --robots 4 --baseline frontier
+  Choose a disaster, terrain and damage level. Place survivors, inspect the editable Blender scene and run the exported USD with a planner.
 ```
 
-`run` validates configuration, prepares search areas and robot settings, starts the simulator and policies, and saves episode artifacts for [evaluation](evaluation.md).
+## Get started
 
-## Reference
+Follow the [installation guide](installation.md) for the runtime, the builder or both. The two workflows use separate inputs.
 
-Use the navigation sidebar for dataset structure, survivor generation, baseline integration and troubleshooting. [Mission configuration](configuration.md) describes fleet sizes, partitioned or shared bounds, and local inference and optional VLM APIs.
+| Workflow | Configuration | Data |
+| --- | --- | --- |
+| Benchmark | `configs/default.yaml` | [Scene bundle](dataset.md) under `data/disasterworld/` |
+| Scene builder | `configs/scene.json` | [Asset library](scene-builder.md#asset-library) under `data/assets/` |
 
-% Maintainer TODO — before release:
-% Publish the dataset bundle and fill in its download URL and checksum. Include local USD assets, scene manifests, survivor annotations and verified spawns in the [bundle format](dataset.md). Complete end-to-end simulation validation and the paper reproduction audit before release.
+The benchmark spans **120 tasks** across 24 damaged environments. Each environment has five survivor layouts. To compare policies, hold the environment, survivor layout, fleet size and mission budget fixed. Use [additional survivor placements](survivors.md) or a new build for separate experiments.
 
-```{admonition} Coming soon
-:class: coming-soon
+## Extend the benchmark
 
-The DisasterWorld code and dataset are not public yet. Repository and download links in this documentation will work once they are released.
-```
+- [Add a ROS 2 search policy](custom-baselines.md) using the example AirStack module.
+- [Connect a vision-language model](vlm-api.md) to the cooperative planner.
+- [Evaluate saved episodes](evaluation.md) with the same matching rule for every policy.
 
-For detailed RayFronts documentation, see the [original RayFronts repository](https://github.com/RayFronts/RayFronts). For AirStack setup and interfaces, see the [AirStack documentation](https://docs.theairlab.org/develop/docs/).
+[Source code](https://github.com/DisasterWorld/DisasterWorld) · [Paper](https://arxiv.org/abs/2612.06219) · [Project video](https://disasterworld.github.io/video/)
 
 ```{toctree}
 :hidden:
@@ -35,7 +37,6 @@ For detailed RayFronts documentation, see the [original RayFronts repository](ht
 :maxdepth: 1
 
 installation
-configuration
 ```
 
 ```{toctree}
@@ -43,9 +44,18 @@ configuration
 :caption: Benchmark
 :maxdepth: 1
 
+configuration
 dataset
-survivors
 evaluation
+```
+
+```{toctree}
+:hidden:
+:caption: Scene generation
+:maxdepth: 1
+
+scene-builder
+survivors
 ```
 
 ```{toctree}

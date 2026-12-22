@@ -1,14 +1,14 @@
-# Use a VLM API
+# Configure the vision-language model
 
-YOLO/SAM and BLIP run locally. For CoNavGPT, choose either the bundled local VLM or an existing OpenAI-compatible vision Chat Completions API.
+CoNavGPT uses a local vision-language model (VLM) by default. You can connect it to an existing vision API while keeping the detector on the local machine.
 
-## Local VLM
+## Local inference
 
-Leave `inference.vlm_url` as `null`, `none`, or blank. DisasterWorld starts the release-locked `Qwen/Qwen2.5-VL-3B-Instruct` model on `inference.gpu`. No API key is needed.
+Leave `inference.vlm_url` set to `null`. DisasterWorld starts the pinned `Qwen/Qwen2.5-VL-3B-Instruct` model on `inference.gpu`. The local service needs no API key.
 
-## Existing VLM API
+## Use an existing endpoint
 
-Create an override such as `configs/my-vlm.yaml` in the DisasterWorld code checkout:
+Create `configs/my-vlm.yaml` in the DisasterWorld checkout. Replace the example URL and model name with the ones provided by your service.
 
 ```yaml
 inference:
@@ -17,19 +17,21 @@ inference:
   vlm_api_key_env: DW_VLM_API_KEY
 ```
 
-Replace the example URL and model name with those supplied by your API provider. `vlm_url` is the API base address; the client appends `/chat/completions`. Its path depends on the provider and often ends in `/v1`.
+Supply the API **base address**. The client appends `/chat/completions`. A remote service receives the images and prompts submitted by the planner. Use the local model for experiments that must keep observations on the host.
 
-Export your key and run from the code checkout:
+For an authenticated service, read the key into the environment without writing it into the configuration or shell history. In Bash, run the following from the repository root.
 
 ```bash
-export DW_VLM_API_KEY="YOUR_API_KEY"
+read -rs -p 'VLM API key ' DW_VLM_API_KEY
+export DW_VLM_API_KEY
 ./dw run --config configs/my-vlm.yaml --robots 4 --baseline conavgpt
+unset DW_VLM_API_KEY
 ```
 
-Setting `vlm_url` skips the local VLM service. YOLO/SAM remains local. You can name another key environment variable with `vlm_api_key_env`; credentials are passed to the container and are excluded from saved mission configuration. An unauthenticated compatible server can be used without exporting a key.
+For an unauthenticated service, run just the `./dw run` command. You can change the key's environment variable name with `vlm_api_key_env`. The run configuration records the endpoint and model name. Include those details when comparing results.
 
-The model must accept `image_url` content parts, including base64 image data, and JSON-object responses through `response_format: {"type": "json_object"}`. CoNavGPT sends the model name you configure; it is not restricted to the bundled Qwen model. The client accepts provider model aliases and APIs without a `/models` catalog.
+## Endpoint requirements
 
-The API URL must be reachable from robot containers. For a server on your own machine, use a reachable host address; `localhost` inside a container refers to that container.
+The endpoint must support the OpenAI-compatible Chat Completions request format, `image_url` content with base64 images and JSON-object responses through `response_format: {"type": "json_object"}`. The client accepts model aliases and does not require a `/models` catalog.
 
-The saved configuration records your endpoint and model name. Report the VLM model used when comparing baseline results.
+Use an address reachable from the robot containers. For a VLM on the host, the container's loopback address points to the wrong machine. See [troubleshooting](troubleshooting.md#mission-execution).

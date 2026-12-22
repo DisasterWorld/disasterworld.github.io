@@ -10,7 +10,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="prev" title="Use a VLM API" href="../vlm-api/">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="prev" title="Configure the vision-language model" href="../vlm-api/">
         <link rel="canonical" href="https://disasterworld.github.io/docs/troubleshooting/">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
@@ -19,7 +19,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=b8106e3a" />
+    <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=25144df3" />
     
     
 
@@ -226,7 +226,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -236,7 +236,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../">
   <span class="sidebar-brand-text">DisasterWorld</span>
-  <span class="sidebar-docs-label">Documentation</span>
+  <span class="sidebar-docs-label">Documentation · v1.5</span>
 </a>
 <a class="sidebar-project-link" href="/">&larr; Project page</a><form class="sidebar-search-container" method="get" action="../search/" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -247,19 +247,23 @@
   <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation/">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../configuration/">Configure and run</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Benchmark</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../dataset/">Dataset bundles</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../survivors/">Generate additional search tasks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../configuration/">Run a benchmark</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dataset/">Scene bundles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../evaluation/">Evaluate saved episodes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Scene generation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../scene-builder/">Build a scene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../survivors/">Resample survivors</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Integration and reference</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../custom-baselines/">Add a baseline</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../modules/">DisasterWorld integration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../vlm-api/">Use a VLM API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/">AirStack integration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vlm-api/">Configure the vision-language model</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Troubleshooting</a></li>
 </ul>
 
@@ -298,24 +302,36 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
           <section id="troubleshooting">
 <h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h1>
-<ul class="simple">
-<li><p><strong>Dataset URL is a placeholder:</strong> supply the published URL/checksum, or unpack a local bundle. <code class="docutils literal notranslate"><span class="pre">dw</span> <span class="pre">run</span></code> requires the selected scene files to be installed.</p></li>
-<li><p><strong>Out of GPU memory:</strong> start with one robot and Frontier/Lawnmower, check other GPU processes, or assign model services to another available GPU. For CoNavGPT, an existing <a class="reference internal" href="../vlm-api/"><span class="std std-doc">VLM API</span></a> can replace the local VLM.</p></li>
-<li><p><strong>Existing checkout has changes:</strong> setup preserves tracked edits. Use the managed <code class="docutils literal notranslate"><span class="pre">.runtime</span></code> installation or a separate clean supported checkout; do not point setup at the research fork.</p></li>
-<li><p><strong>Endpoint connection fails:</strong> the URL is resolved from containers. Check the VLM API base URL, configured model name, API key, and reachable host/IP.</p></li>
-<li><p><strong>No odometry, takeoff rejected, or clock stalled:</strong> inspect <code class="docutils literal notranslate"><span class="pre">container.log</span></code> and policy logs in the run directory. Failed missions are not scored as completed episodes.</p></li>
-<li><p><strong>Missing USD textures/references:</strong> the public bundle must be self-contained. Native USD dependency validation is required before release.</p></li>
-<li><p><strong>PPL unavailable:</strong> no validated reference route matches this discovery subset, fleet size and starts. TIP and Progress can still be computed for a completed episode.</p></li>
-<li><p><strong>Already running project:</strong> use <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">down</span></code>, or a different project name and nonconflicting subnet. Existing research containers are separate from this runtime.</p></li>
-</ul>
-<p>Reach out or raise an issue if you encounter any problems.</p>
+<section id="installation-and-data">
+<h2>Installation and data<a class="headerlink" href="#installation-and-data" title="Link to this heading">¶</a></h2>
+<p><strong>The simulator cannot see a GPU.</strong> Check <code class="docutils literal notranslate"><span class="pre">nvidia-smi</span></code>, <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">info</span></code>, <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">version</span></code> and NVIDIA Container Toolkit access from the same account that runs <code class="docutils literal notranslate"><span class="pre">./dw</span></code>. Confirm that the GPU and driver meet <a class="reference external" href="https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html">Isaac Sim requirements</a>.</p>
+<p><strong>Setup finds tracked changes in a managed checkout.</strong> Preserve those changes in your development checkout. Use a separate clean checkout at the revision in <code class="docutils literal notranslate"><span class="pre">configs/release.lock.yaml</span></code> for the benchmark.</p>
+<p><strong>A scene manifest is missing.</strong> Check that <code class="docutils literal notranslate"><span class="pre">dataset.root</span></code> contains <code class="docutils literal notranslate"><span class="pre">scenes/</span></code> directly and that the selected scene ID matches its subdirectory. Relative paths resolve from the chosen mission YAML. See <a class="reference internal" href="../dataset/#install-a-bundle"><span class="std std-ref">install a bundle</span></a> or <a class="reference internal" href="../scene-builder/#fly-in-your-scene"><span class="std std-ref">register a custom build</span></a>.</p>
+<p><strong>A download fails verification.</strong> Check that the archive URL and SHA-256 digest describe the same version. Retry the command with that pair. Use an empty destination when installing a different archive.</p>
+</section>
+<section id="scene-generation">
+<h2>Scene generation<a class="headerlink" href="#scene-generation" title="Link to this heading">¶</a></h2>
+<p><strong>Planning cannot find an index or Blender cannot find a pack.</strong> Point <code class="docutils literal notranslate"><span class="pre">--assets</span></code> at the parent of <code class="docutils literal notranslate"><span class="pre">city/</span></code>, <code class="docutils literal notranslate"><span class="pre">suburban/</span></code> and <code class="docutils literal notranslate"><span class="pre">people/</span></code>. The <a class="reference internal" href="../scene-builder/#asset-library"><span class="std std-ref">library layout</span></a> differs from the benchmark scene directory.</p>
+<p><strong>The plan contains no buildings.</strong> Increase the footprint or change the layout and rerun <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">scene</span> <span class="pre">build</span> <span class="pre">--plan-only</span></code>. The generator selects complete parcels, so small footprints can be empty.</p>
+<p><strong>Fewer people appear than requested.</strong> Inspect <code class="docutils literal notranslate"><span class="pre">requested</span></code>, <code class="docutils literal notranslate"><span class="pre">count</span></code> and <code class="docutils literal notranslate"><span class="pre">shortfall</span></code> in <code class="docutils literal notranslate"><span class="pre">.survivors.json</span></code>. Try a larger damaged area, a different survivor seed or an automatic count. Level 0 represents an intact environment.</p>
+<p><strong>Textures are missing.</strong> Keep the exported USD together with its relative texture directories, including <code class="docutils literal notranslate"><span class="pre">sky_textures/</span></code> and <code class="docutils literal notranslate"><span class="pre">survivor_textures/</span></code> when present. Register a fresh copy after correcting incomplete inputs.</p>
+<p><strong>There are too few takeoff positions.</strong> Check <code class="docutils literal notranslate"><span class="pre">.spawns.json</span></code>. The survey samples level pavement and rejects obstructed areas. Reduce the fleet size or build a scene with more clear road space.</p>
+</section>
+<section id="mission-execution">
+<h2>Mission execution<a class="headerlink" href="#mission-execution" title="Link to this heading">¶</a></h2>
+<p><strong>The GPU runs out of memory.</strong> Start with one robot and Frontier or Lawnmower. Check other GPU processes. If another GPU is available, move model services with <code class="docutils literal notranslate"><span class="pre">inference.gpu</span></code>. For a fire scene, reduce <code class="docutils literal notranslate"><span class="pre">simulation.fire.max_sites</span></code>. For CoNavGPT, an <a class="reference internal" href="../vlm-api/"><span class="std std-doc">external VLM</span></a> can replace the local model.</p>
+<p><strong>An inference endpoint is unreachable.</strong> Test the VLM base URL from the robot container’s network. Check the model name and API key environment variable. A container’s loopback address points to the container itself.</p>
+<p><strong>Takeoff fails or the clock stalls.</strong> Inspect <code class="docutils literal notranslate"><span class="pre">container.log</span></code> and <code class="docutils literal notranslate"><span class="pre">reports/robot_N/policy.log</span></code> under the run directory. Check the simulator clock, odometry and PX4 preflight messages. The evaluator rejects incomplete missions.</p>
+<p><strong>The Compose project is already running.</strong> Use <code class="docutils literal notranslate"><span class="pre">./dw</span> <span class="pre">down</span></code> to stop a retained run. For independent installations, use distinct <code class="docutils literal notranslate"><span class="pre">runtime.project</span></code> values and nonoverlapping <code class="docutils literal notranslate"><span class="pre">runtime.network_subnet</span></code> ranges.</p>
+<p><strong>PPL is unavailable.</strong> Check <code class="docutils literal notranslate"><span class="pre">PPL_status</span></code> in <code class="docutils literal notranslate"><span class="pre">metrics.json</span></code>. A <a class="reference internal" href="../evaluation/#reference-routes"><span class="std std-ref">validated reference route</span></a> must match the exact discoveries, fleet size and starts. Progress and TIP can still be computed.</p>
+</section>
 </section>
 
         </article>
@@ -331,7 +347,7 @@
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Use a VLM API</div>
+                <div class="title">Configure the vision-language model</div>
                 
               </div>
             </a>
@@ -350,8 +366,29 @@
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Troubleshooting</a><ul>
+<li><a class="reference internal" href="#installation-and-data">Installation and data</a></li>
+<li><a class="reference internal" href="#scene-generation">Scene generation</a></li>
+<li><a class="reference internal" href="#mission-execution">Mission execution</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

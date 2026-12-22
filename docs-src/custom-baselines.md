@@ -1,11 +1,37 @@
 # Add a baseline
 
-The [baseline template](https://github.com/DisasterWorld/DisasterWorld/tree/main/templates/baseline) is a small ROS 2 AirStack module. Copy it, rename the module/package, and register it using `airstack.sh module add PATH --no-hooks`. The template's node consumes odometry and public task bounds; it publishes a nonempty path to MIGHTY. It has no survivor labels or ground-truth access.
+Start with the [ROS 2 baseline template](https://github.com/DisasterWorld/DisasterWorld/tree/main/templates/baseline). Its example node reads public task bounds and odometry and sends a waypoint to MIGHTY. Replace that goal selection with your search policy and connect a perception system to produce detections.
 
-Implement observation-driven goal selection in `example.py`, subscribe to the required camera/depth/LiDAR topics and publish `disasterworld_msgs/DetectionReport` only when your perception system produces a survivor location. Reports must identify their coordinate frame (`map` or `world`), observation timestamp and stable report ID. Local `map` coordinates are translated using that robot's spawn; a team policy can publish world coordinates directly.
+## Register the AirStack module
 
-For timed benchmark execution, register your policy in `config.BASELINES`, add a launch command in `dw_runtime/task_server.py`, and declare which local inference services it needs in `inference_plan`. This explicit adapter step is required in the initial release; there is not yet a dynamic policy registry. Keep the existing common start/deadline and evaluator report recording.
+1. Copy `templates/baseline/` to a new module directory. Rename the module and ROS package, then update their manifests, dependencies and entry points.
+2. From the managed AirStack checkout, register the module using `./airstack.sh module add /absolute/path/to/module --no-hooks`.
+3. Implement your policy in the new package. Declare additional dependencies in the module manifest or its container layer.
+4. Run `./dw build` from the DisasterWorld checkout to rebuild the workspace.
 
-A separate stack can drive a different robot through its own controller, using the downloaded USD scenes and the same public bounds/report format. The provided one-line setup supports the aerial AirStack/MIGHTY path; arbitrary robots require their own simulation/controller adapter.
+## Read observations and publish goals
 
-Declare dependencies in the module manifest or its container layer. See the [AirStack module documentation](https://docs.theairlab.org/develop/docs/development/modules/) for module packaging. The template publishes no synthetic detections; replace its example waypoint policy before evaluating it as a search baseline.
+The environment variable `ROBOT_NAME` identifies the current drone. Use its entry in `/task/policy_task.json` to read the assigned boundary and spawn in world coordinates. The example translates world XY coordinates into the local map by subtracting the spawn offset.
+
+Subscribe to `/robot_N/odometry_conversion/odometry` and the [sensor topics](modules.md#aircraft-and-observations) that your policy needs. Publish a nonempty `nav_msgs/Path` on `/robot_N/global_plan` for MIGHTY. Keep the trajectory within the assigned region and altitude limits.
+
+## Report discoveries
+
+Publish `disasterworld_msgs/msg/DetectionReport` on `/robot_N/disasterworld/reports` when perception produces a survivor location.
+
+| Field | Value |
+| --- | --- |
+| `header.stamp` | Simulation timestamp of the source observation |
+| `header.frame_id` | `map`, `robot_N/map` or `world` |
+| `robot_name` | Name of the reporting robot |
+| `report_id` | Stable identifier used to ignore duplicate reports |
+| `position` | Estimated 3D survivor location in the declared frame |
+| `confidence` | Finite confidence value from the detector |
+
+The task server adds the spawn offset to local map coordinates and passes world coordinates through unchanged. It records reception time for [scoring](evaluation.md) and retains the original observation timestamp.
+
+## Connect the timed runner
+
+Register the policy name in `BASELINES` and its inference requirements in `inference_plan` in [`src/disasterworld/config.py`](https://github.com/DisasterWorld/DisasterWorld/blob/main/src/disasterworld/config.py). Add the launch command to [the task server](https://github.com/DisasterWorld/DisasterWorld/blob/main/modules/asm_disasterworld_ros/dw_runtime/dw_runtime/task_server.py). Preserve the shared start, deadline and report recording. Check the new baseline with `./dw run --dry-run` and a mission configuration that selects it.
+
+A different aircraft or robot can use the same USD stage, public bounds and report format with its own simulation and controller adapter.

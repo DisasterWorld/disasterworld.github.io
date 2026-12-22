@@ -10,16 +10,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Evaluate saved episodes" href="../evaluation/"><link rel="prev" title="Dataset bundles" href="../dataset/">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Add a baseline" href="../custom-baselines/"><link rel="prev" title="Build a scene" href="../scene-builder/">
         <link rel="canonical" href="https://disasterworld.github.io/docs/survivors/">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>Generate additional search tasks - DisasterWorld Documentation</title>
+        <title>Resample survivors - DisasterWorld Documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=deb3bdc3" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=b8106e3a" />
+    <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=25144df3" />
     
     
 
@@ -226,7 +226,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -236,7 +236,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../">
   <span class="sidebar-brand-text">DisasterWorld</span>
-  <span class="sidebar-docs-label">Documentation</span>
+  <span class="sidebar-docs-label">Documentation · v1.5</span>
 </a>
 <a class="sidebar-project-link" href="/">&larr; Project page</a><form class="sidebar-search-container" method="get" action="../search/" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -247,19 +247,23 @@
   <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation/">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../configuration/">Configure and run</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Benchmark</span></p>
-<ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../dataset/">Dataset bundles</a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Generate additional search tasks</a></li>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../configuration/">Run a benchmark</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dataset/">Scene bundles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../evaluation/">Evaluate saved episodes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Scene generation</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../scene-builder/">Build a scene</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Resample survivors</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Integration and reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../custom-baselines/">Add a baseline</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../modules/">DisasterWorld integration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../vlm-api/">Use a VLM API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/">AirStack integration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vlm-api/">Configure the vision-language model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 </ul>
 
@@ -298,45 +302,53 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="generate-additional-search-tasks">
-<h1>Generate additional search tasks<a class="headerlink" href="#generate-additional-search-tasks" title="Link to this heading">¶</a></h1>
-<p>Select the original disaster layout with <code class="docutils literal notranslate"><span class="pre">--scene</span></code>, such as <code class="docutils literal notranslate"><span class="pre">fire/urban/level_1</span></code>. The generator loads that scene’s people-free damaged geometry and its own verified placement candidates. It samples survivor positions and poses on that layout while keeping buildings, debris and other damaged geometry fixed.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>survivors<span class="w"> </span>generate<span class="w"> </span>--scene<span class="w"> </span>fire/urban/level_1<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--count<span class="w"> </span><span class="m">20</span><span class="w"> </span>--output<span class="w"> </span>data/disasterworld/generated/fire-urban-l1-task-7
+          <section id="resample-survivors">
+<h1>Resample survivors<a class="headerlink" href="#resample-survivors" title="Link to this heading">¶</a></h1>
+<p>Use <code class="docutils literal notranslate"><span class="pre">survivors</span> <span class="pre">generate</span></code> to create another search task on a fixed benchmark environment that includes <strong>people-free geometry and verified placement candidates</strong>. The command samples eligible locations and poses without rebuilding roads, buildings or debris. To create positions from new geometry, use the <a class="reference internal" href="../scene-builder/"><span class="std std-doc">scene builder</span></a>.</p>
+<section id="generate-a-task">
+<h2>Generate a task<a class="headerlink" href="#generate-a-task" title="Link to this heading">¶</a></h2>
+<p>This example selects five locations on a suburban fire map. Use a new directory under <code class="docutils literal notranslate"><span class="pre">dataset.root</span></code> for each generated task.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>survivors<span class="w"> </span>generate<span class="w"> </span>--scene<span class="w"> </span>fire/suburban/level_1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--count<span class="w"> </span><span class="m">5</span><span class="w"> </span>--output<span class="w"> </span>data/disasterworld/generated/fire-task-7
 </pre></div>
 </div>
-<p>Then run the generated task on the same scene:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>run<span class="w"> </span>--scene<span class="w"> </span>fire/urban/level_1<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--generated-task<span class="w"> </span>generated/fire-urban-l1-task-7/generated_task.json<span class="w"> </span><span class="se">\</span>
+<p>Sampling is deterministic for a fixed input bundle and seed. Each location can have several poses and can be selected only once. The requested count must be positive. The sampler reads each benchmark scene’s placement bank directly. It respects pose and location conflicts, so the number of compatible survivors can be lower than the number of candidate poses. If the requested set cannot be placed, reduce the count or try a different seed.</p>
+<p>The generator writes <code class="docutils literal notranslate"><span class="pre">scene.usda</span></code>, <code class="docutils literal notranslate"><span class="pre">ground_truth.json</span></code> and <code class="docutils literal notranslate"><span class="pre">generated_task.json</span></code>. The USD references the original geometry and selected assets, so keep the dataset directory structure intact.</p>
+</section>
+<section id="run-the-task">
+<h2>Run the task<a class="headerlink" href="#run-the-task" title="Link to this heading">¶</a></h2>
+<p>Supply the same source scene and a task path <strong>relative to the dataset root</strong>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./dw<span class="w"> </span>run<span class="w"> </span>--scene<span class="w"> </span>fire/suburban/level_1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--generated-task<span class="w"> </span>generated/fire-task-7/generated_task.json<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--robots<span class="w"> </span><span class="m">4</span><span class="w"> </span>--baseline<span class="w"> </span>frontier
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">--scene</span></code> selects <code class="docutils literal notranslate"><span class="pre">scenes/fire/urban/level_1/manifest.json</span></code> in this example. Its <code class="docutils literal notranslate"><span class="pre">geometry_file</span></code> and <code class="docutils literal notranslate"><span class="pre">placement_candidates_file</span></code> identify the original geometry and the candidates validated for that exact layout. The generator checks the geometry checksum before sampling, and the task records its source scene and geometry checksum. A run rejects a task if its scene or geometry differs.</p>
-<p>Generated tasks live inside <code class="docutils literal notranslate"><span class="pre">dataset.root</span></code> so USD references work in the simulator container. <code class="docutils literal notranslate"><span class="pre">generated_task</span></code> is a dataset-relative manifest path. Published variants remain separate; generated tasks are marked synthetic in evaluation metadata. Candidate sampling is deterministic for a given seed and occurs without replacement; a location can have several verified posed assets.</p>
-<p>The publisher’s <code class="docutils literal notranslate"><span class="pre">placement_candidates.json</span></code> must contain the SHA-256 of <code class="docutils literal notranslate"><span class="pre">geometry_file</span></code> and candidates like:</p>
+<p>The runtime checks the scene identifier and the geometry checksum. It records the task as synthetic for evaluation. The five fixed benchmark variants stay unchanged.</p>
+</section>
+<section id="supply-your-own-candidates">
+<h2>Supply your own candidates<a class="headerlink" href="#supply-your-own-candidates" title="Link to this heading">¶</a></h2>
+<p>For an independently prepared bundle, you can supply a candidate list instead of a benchmark placement bank. A compatible <a class="reference internal" href="../dataset/#bundle-format"><span class="std std-ref">scene manifest</span></a> includes <code class="docutils literal notranslate"><span class="pre">geometry_file</span></code> and <code class="docutils literal notranslate"><span class="pre">placement_candidates_file</span></code>. The candidate file contains <code class="docutils literal notranslate"><span class="pre">geometry_sha256</span></code>, the lowercase SHA-256 digest of the people-free root layer, and a <code class="docutils literal notranslate"><span class="pre">candidates</span></code> array. A single entry looks like this.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
-<span class="w">  </span><span class="nt">"geometry_sha256"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SHA256_OF_PEOPLE_FREE_ROOT_LAYER"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"candidates"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
-<span class="w">    </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"candidate_01"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"position"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="mf">0.5</span><span class="p">],</span>
-<span class="w">    </span><span class="nt">"verified_static_collision"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"poses"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
-<span class="w">      </span><span class="nt">"asset_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"survivor_assets/lying.usda"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"pose_label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lying"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"yaw_degrees"</span><span class="p">:</span><span class="w"> </span><span class="mi">45</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"verified_static_collision"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
-<span class="w">    </span><span class="p">}]</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"candidate_01"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"position"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"verified_static_collision"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"poses"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+<span class="w">    </span><span class="nt">"asset_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"survivor_assets/lying.usda"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"pose_label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lying"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"yaw_degrees"</span><span class="p">:</span><span class="w"> </span><span class="mi">45</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"verified_static_collision"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">  </span><span class="p">}]</span>
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>Posed assets must have a valid default prim and an origin compatible with the candidate translation. Verification applies to the full posed body at that candidate. The generator trusts publisher verification metadata; it does not run a physics clearance check. Candidate locations must also avoid mutually overlapping bodies when sampled together. The current SHA checks the root geometry layer, so the publisher must freeze referenced dependencies as well.</p>
-<p>The generator writes a USD scene that references the selected geometry and adds the sampled survivors, along with ground truth and a task manifest.</p>
+<p>Use a unique identifier per location. Give each posed asset a valid default prim and an origin compatible with the candidate’s translation. Verify the full body at the proposed position and yaw, and check that different locations can coexist without overlap. Mark a candidate and pose verified only after those checks.</p>
+<p>The sampler trusts the recorded collision checks. Freeze referenced geometry and assets alongside the root layer because its checksum covers only that file.</p>
+</section>
 </section>
 
         </article>
@@ -344,23 +356,23 @@
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../evaluation/">
+          <a class="next-page" href="../custom-baselines/">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Evaluate saved episodes</div>
+                <div class="title">Add a baseline</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../dataset/">
+          <a class="prev-page" href="../scene-builder/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Dataset bundles</div>
+                <div class="title">Build a scene</div>
                 
               </div>
             </a>
@@ -379,8 +391,29 @@
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Resample survivors</a><ul>
+<li><a class="reference internal" href="#generate-a-task">Generate a task</a></li>
+<li><a class="reference internal" href="#run-the-task">Run the task</a></li>
+<li><a class="reference internal" href="#supply-your-own-candidates">Supply your own candidates</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

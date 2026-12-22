@@ -5,12 +5,7 @@ Built on the [Nerfies](https://github.com/nerfies/nerfies.github.io) template (B
 
 ## Content
 
-Text and figures follow the [DisasterWorld paper](https://arxiv.org/abs/2612.06219) (`coasei/overleaf/ICRA_2027_Disaster_Benchmark`).
-What's still missing is marked `TODO` in `index.html`:
-
-```bash
-rg -n TODO index.html docs-src
-```
+Text and figures follow the [DisasterWorld paper](https://arxiv.org/abs/2612.06219). The [documentation](https://disasterworld.github.io/docs/) covers the AirStack benchmark and the Blender scene builder.
 
 Images in `static/images/` are web-sized copies of the paper's figures (JPEG, at most 2400 px wide for
 full-width figures and 960 px for grid tiles). GitHub rejects files over 100 MB.
@@ -29,7 +24,7 @@ Environments clip list is the `SCENES` table in `static/js/index.js`.
 ## Preview locally
 
 ```bash
-python3 -m http.server 8000 --bind 127.0.0.1   # then open http://localhost:8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 The project page uses plain HTML, CSS, and JavaScript. The rendered documentation is checked in, so viewing the site requires no build step or dependency installation.
@@ -38,7 +33,7 @@ scene-generation arrows; without JavaScript the text, figures and survivor clips
 
 ## Documentation
 
-Open `http://localhost:8000/docs/`, or use either Docs button on the project page. This directory contains the rendered [Furo](https://pradyunsg.me/furo/) documentation site with sidebar navigation, full-text search and light/dark themes.
+Open the project page on port 8000 and select either Docs link. This directory contains the rendered [Furo](https://pradyunsg.me/furo/) documentation site with sidebar navigation, full-text search and light/dark themes.
 
 Edit pages in `docs-src/`, navigation in `docs-src/index.md`, and theme settings in `docs-src/conf.py`. Rebuilding requires Python 3.12 or later. To install the documentation build tools and rebuild:
 
@@ -48,14 +43,11 @@ python3 -m venv .venv
 .venv/bin/python -m sphinx -b dirhtml -d .cache/sphinx -W --keep-going docs-src docs
 ```
 
-The build writes HTML, styles, JavaScript and the search index into `docs/`. Refresh `http://localhost:8000/docs/` after rebuilding. Commit the source changes and regenerated `docs/` together; do not edit generated pages directly. Building the website does not require the DisasterWorld runtime or AirStack.
+The build writes HTML, styles, JavaScript and the search index into `docs/`. Refresh the preview after rebuilding. Commit source changes and regenerated `docs/` together. Building the website does not require the DisasterWorld runtime or AirStack.
 
-The documentation workflow checks the build and provides a downloadable artifact; it does not publish. GitHub Pages serves the committed `docs/`.
+The documentation workflow checks the build and provides a downloadable artifact. GitHub Pages serves the committed `docs/`.
 
-The Code and Dataset anchors at the top of the page and in `#use` have no `href`,
-are marked `aria-disabled="true"` and carry a "Coming soon" badge (`.soon`); on release, add the URLs and remove the
-attribute and badge. The docs mark the same gaps with `Coming soon` admonitions, and keep the maintainer notes as
-MyST `%` comments that do not render. The AirStack Documentation card links to the official docs.
+The project page controls the Code and Dataset links separately from the documentation. Keep the header and the resource cards in sync when changing their availability.
 
 The Task Formulation section uses a static, responsive flow figure for observations, team policy,
 detection reports, and evaluation. It follows `disaster-dataset/overleaf/sections/task.tex` and the detection
